@@ -1,6 +1,6 @@
 /* Прелоадер-спидометр, привязан к реальной загрузке: шрифты, постер, вордмарк, canplaythrough видео.
    Стрелка 0→320 не быстрее 1,7 с, плавно встаёт на 320, через 0,25 с шторка вверх.
-   Если загрузка дольше 4 с, сайт открывается всё равно. По окончании шлёт событие vm:open. */
+   При нормальном открытии шлёт vm:open. Общий предел ожидания задан в разметке. */
 (function(){
   'use strict';
   var root=document.documentElement;
@@ -39,7 +39,7 @@
   /* ---------- реальная загрузка ---------- */
   function imgReady(img){
     return new Promise(function(res){
-      if(!img||(img.complete&&img.naturalWidth))return res();
+      if(!img||img.complete)return res();
       img.addEventListener('load',function(){res()},{once:true});
       img.addEventListener('error',function(){res()},{once:true});
     });
@@ -91,11 +91,12 @@
       if(settled===null)settled=now;
       if(now-settled>=250){open();return}
     }
-    requestAnimationFrame(tick);
+    if(root.classList.contains('is-loading'))requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
 
   function open(){
+    if(!root.classList.contains('is-loading'))return;
     root.classList.add('is-leaving');
     document.dispatchEvent(new Event('vm:open'));
     setTimeout(function(){root.classList.remove('is-leaving')},1100);

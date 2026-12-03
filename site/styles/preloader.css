@@ -4,6 +4,9 @@
    выглядывала страница); спидометр по центру видимой части. Пока идёт загрузка, страница не прокручивается */
 @supports (height:100lvh){.pre{bottom:auto;height:calc(100lvh + 160px);padding-bottom:160px;box-sizing:border-box}}
 html.is-loading,html.is-loading body{overflow:hidden;overscroll-behavior:none;touch-action:none}
+/* Снятие заставки на touchstart оставляет браузеру обычный вертикальный жест. */
+.vm-touch.is-loading,.vm-touch.is-loading body{touch-action:pan-y;touch-action:pan-y pinch-zoom}
+.vm-touch .pre{height:calc(100lvh + 160px);padding-bottom:calc(100lvh + 160px - var(--vhl,100svh))}
 .is-loading .pre,.is-leaving .pre{display:grid}
 .gauge{width:min(420px,86vw);text-align:center;transition:transform .6s var(--ease),opacity .4s}
 .gauge svg{display:block;width:100%;height:auto;overflow:visible}

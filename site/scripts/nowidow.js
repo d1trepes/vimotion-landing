@@ -55,7 +55,7 @@
   }
   var skip=[];
   document.querySelectorAll('main h1,main h2,main h3,main p,main li,main blockquote,main figcaption').forEach(function(el){
-    if(!el.querySelector('p,li,h2,h3'))fix(el);
+    if(!el.hasAttribute('data-free-wrap')&&!el.querySelector('p,li,h2,h3'))fix(el);
   });
   /* после загрузки шрифтов (они уже, чем запасные) пробуем ещё раз там, где не влезло */
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){

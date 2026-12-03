@@ -83,7 +83,7 @@
   .gb-stage{grid-template-rows:auto auto;row-gap:12px}
   .gb-board{width:min(100%,540px);padding:0;display:flex;flex-direction:column;gap:18px}
   .gb-plate{order:-1}
-  .gb.pin-compact .gb-run::after{content:"";display:block;height:clamp(205px,calc(var(--vhl,100svh)*.34),305px)}
+  .gb.pin-compact .gb-run::after{content:"";display:block;height:clamp(360px,calc(var(--vhl,100svh)*.55),500px)}
   .gb.pin-compact .gb-stage{position:sticky;top:var(--hb);z-index:4;background:var(--cream)}
   .gb.js:not(.pin-compact) .gb-plate{position:sticky;top:var(--hb);z-index:4;background:var(--cream)}
   .gb-lv{display:grid;gap:clamp(7px,1.9vw,13px)}

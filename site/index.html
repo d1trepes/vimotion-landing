@@ -51,20 +51,31 @@ document.addEventListener('error',function(event){
 </script>
 <link rel="icon" href="data:,">
 <script>
-  /* На телефоне, слабой сети и при переходе к разделу страница сразу доступна. */
-  var page=document.documentElement;
-  if(!location.hash&&!page.classList.contains('vm-touch')&&!page.classList.contains('vm-low-data')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  /* На телефоне, слабой сети и на десктопе показываем спидометр. Заставку можно пропустить первым касанием. Якоря и reduced motion открываются сразу. */
+  (function(){
+    if(location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var page=document.documentElement,touch=page.classList.contains('vm-touch');
+    function unbind(){
+      clearTimeout(deadline);
+      document.removeEventListener('touchstart',dismiss,true);
+    }
+    function dismiss(){
+      page.classList.remove('is-loading','is-leaving');
+      unbind();
+    }
     page.classList.add('is-loading');
-    setTimeout(function(){page.classList.remove('is-loading')},3500);
-  }
+    var deadline=setTimeout(dismiss,4200);
+    document.addEventListener('vm:open',unbind,{once:true});
+    if(touch)document.addEventListener('touchstart',dismiss,{passive:true,capture:true,once:true});
+  })();
 </script>
 <link rel="preload" href="fonts/fira-xc-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" type="image/webp" href="img/wordmark.webp" imagesrcset="img/wordmark-800.webp?v=20261117z6 800w, img/wordmark-1100.webp?v=20261117z6 1100w, img/wordmark.webp 1600w" imagesizes="(max-width:720px) calc(100vw - 32px), (max-width:1180px) calc(100vw - 64px), calc(100vw - 112px)">
 <link rel="preload" as="image" type="image/webp" href="img/valentin-poster.webp?v=20261202a" imagesrcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" imagesizes="(max-width:720px) 96vw, (max-width:1180px) 52vw, 48vw" fetchpriority="high">
-<link rel="stylesheet" href="styles/site.css?v=59bfe81f">
-<script src="scripts/site.js?v=59bfe81f" defer></script>
+<link rel="stylesheet" href="styles/site.css?v=20e91f8c">
+<script src="scripts/site.js?v=20e91f8c" defer></script>
 </head>
 <body>
 
@@ -170,7 +181,7 @@ document.addEventListener('error',function(event){
       </figure>
       <figure class="story-pin story-pin-2">
         <img src="img/story/me-sh-960.webp?v=20261202a" srcset="img/story/me-sh-480.webp?v=20261202a 580w, img/story/me-sh-960.webp?v=20261202a 1160w" sizes="(max-width:720px) 53vw, (max-width:900px) 340px, 32vw" alt="Валентин в начале пути" width="1160" height="1160" loading="lazy" decoding="async">
-        <figcaption>Так я выглядел, когда начинал</figcaption>
+        <figcaption>Так я выглядел, <span>когда начинал</span></figcaption>
       </figure>
       <figure class="story-pin story-pin-new story-pin-3">
         <img class="story-pin-decor" src="img/story/retro-portrait.webp" alt="" width="561" height="701" loading="lazy">
@@ -194,7 +205,7 @@ document.addEventListener('error',function(event){
 <section class="nob" id="nobl" data-hdr="dark" aria-labelledby="nob-h">
   <div class="nob-wm" aria-hidden="true"><img src="img/wordmark-1100.webp?v=20261117z6" alt="" width="1600" height="471" loading="lazy" decoding="async"></div>
   <div class="nob-in">
-    <h2 class="h2 nob-h" id="nob-h">Не нужно светить <span class="hl">лицом</span> и собирать миллионы подписчиков</h2>
+    <h2 class="h2 nob-h" id="nob-h" data-free-wrap>Не нужно светить <span class="hl">лицом</span> и собирать миллионы подписчиков</h2>
     <ol class="nob-st">
       <li class="nob-c"><span class="nob-n" aria-hidden="true">01</span><h3 class="nob-t">Аудитория уже есть у бизнеса</h3><p class="nob-p">Кофейне, стоматологии и эксперту нужны ролики каждую неделю. Их делаешь ты</p></li>
       <li class="nob-c"><span class="nob-n" aria-hidden="true">02</span><h3 class="nob-t">Ты за кадром</h3><p class="nob-p">В кадре продукт или эксперт, а ты отвечаешь за то, чтобы ролик продавал</p></li>

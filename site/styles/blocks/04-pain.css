@@ -95,9 +95,11 @@
   .story-pin figcaption{left:10%;right:10%;font-size:clamp(15px,3vw,20px);line-height:1.04;text-wrap:balance}
 }
 @media (max-width:520px){
-  .board{max-width:440px;gap:12px 10px}
+  .board{max-width:440px;gap:10px 12px}
   .story-pin figcaption{left:8%;right:8%;font-size:clamp(11px,3.55vw,16px);line-height:1.04}
   .story-pin-1,.story-pin-2{--caption-y:89%}
+  .story-pin-2 figcaption{left:13%;right:13%;transform:translateY(-50%)}
+  .story-pin-2 figcaption span{display:block}
   .story-pin-1,.story-pin-4{--r:-1.6deg}
   .story-pin-2,.story-pin-3{--r:1.5deg}
 }
