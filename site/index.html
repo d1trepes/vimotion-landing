@@ -51,31 +51,24 @@ document.addEventListener('error',function(event){
 </script>
 <link rel="icon" href="data:,">
 <script>
-  /* На телефоне, слабой сети и на десктопе показываем спидометр. Заставку можно пропустить первым касанием. Якоря и reduced motion открываются сразу. */
+  /* На телефоне, слабой сети и на десктопе заставку снимает анимация или аварийный таймер. */
   (function(){
     if(location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    var page=document.documentElement,touch=page.classList.contains('vm-touch');
-    function unbind(){
-      clearTimeout(deadline);
-      document.removeEventListener('touchstart',dismiss,true);
-    }
-    function dismiss(){
-      page.classList.remove('is-loading','is-leaving');
-      unbind();
-    }
-    page.classList.add('is-loading');
-    var deadline=setTimeout(dismiss,4200);
-    document.addEventListener('vm:open',unbind,{once:true});
-    if(touch)document.addEventListener('touchstart',dismiss,{passive:true,capture:true,once:true});
+    var page=document.documentElement;
+    page.classList.add('is-loading','vm-pre-lock');
+    var deadline=setTimeout(function(){page.classList.remove('is-loading','is-leaving','vm-pre-lock')},4400);
+    document.addEventListener('vm:open',function(){clearTimeout(deadline)},{once:true});
   })();
 </script>
 <link rel="preload" href="fonts/fira-xc-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" type="image/webp" href="img/wordmark.webp" imagesrcset="img/wordmark-800.webp?v=20261117z6 800w, img/wordmark-1100.webp?v=20261117z6 1100w, img/wordmark.webp 1600w" imagesizes="(max-width:720px) calc(100vw - 32px), (max-width:1180px) calc(100vw - 64px), calc(100vw - 112px)">
-<link rel="preload" as="image" type="image/webp" href="img/valentin-poster.webp?v=20261202a" imagesrcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" imagesizes="(max-width:720px) 96vw, (max-width:1180px) 52vw, 48vw" fetchpriority="high">
-<link rel="stylesheet" href="styles/site.css?v=20e91f8c">
-<script src="scripts/site.js?v=20e91f8c" defer></script>
+<link rel="preload" as="image" type="image/webp" media="(max-width:450px)" href="img/wordmark-800.webp?v=20261117z6" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(min-width:451px)" href="img/wordmark.webp" fetchpriority="high" imagesrcset="img/wordmark-800.webp?v=20261117z6 800w, img/wordmark-1100.webp?v=20261117z6 1100w, img/wordmark.webp 1600w" imagesizes="(max-width:720px) calc(100vw - 32px), (max-width:1180px) calc(100vw - 64px), calc(100vw - 112px)">
+<link rel="preload" as="image" type="image/webp" media="(max-width:520px)" href="img/valentin-poster-744.webp?v=20261202a" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(min-width:521px)" href="img/valentin-poster.webp?v=20261202a" imagesrcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" imagesizes="(max-width:720px) 96vw, (max-width:1180px) 52vw, 48vw" fetchpriority="high">
+<link rel="stylesheet" href="styles/site.css?v=3720ef44">
+<script src="scripts/site.js?v=3720ef44" defer></script>
 </head>
 <body>
 
@@ -102,10 +95,10 @@ document.addEventListener('error',function(event){
 <section class="hero" id="hero">
  <div class="hero-in">
   <div class="hero-visual">
-  <div class="wm"><img src="img/wordmark.webp" srcset="img/wordmark-800.webp?v=20261117z6 800w, img/wordmark-1100.webp?v=20261117z6 1100w, img/wordmark.webp 1600w" sizes="(max-width:720px) calc(100vw - 32px), (max-width:1180px) calc(100vw - 64px), calc(100vw - 112px)" alt="" width="1600" height="471"></div>
+  <div class="wm"><picture><source media="(max-width:450px)" srcset="img/wordmark-800.webp?v=20261117z6"><img src="img/wordmark.webp" srcset="img/wordmark-800.webp?v=20261117z6 800w, img/wordmark-1100.webp?v=20261117z6 1100w, img/wordmark.webp 1600w" sizes="(max-width:720px) calc(100vw - 32px), (max-width:1180px) calc(100vw - 64px), calc(100vw - 112px)" fetchpriority="high" alt="" width="1600" height="471"></picture></div>
 
   <div class="pt" id="pt">
-    <img src="img/valentin-poster.webp?v=20261202a" srcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" sizes="(max-width:720px) 96vw, (max-width:1180px) 52vw, 48vw" alt="Валентин Сушнёв" width="744" height="690" fetchpriority="high">
+    <picture><source media="(max-width:520px)" srcset="img/valentin-poster-744.webp?v=20261202a"><img src="img/valentin-poster.webp?v=20261202a" srcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" sizes="(max-width:720px) 96vw, (max-width:1180px) 52vw, 48vw" alt="Валентин Сушнёв" width="744" height="690" fetchpriority="high"></picture>
     <canvas id="live" width="744" height="690" aria-hidden="true"></canvas>
   </div>
   </div>
@@ -327,9 +320,9 @@ document.addEventListener('error',function(event){
     <div class="rt-dialog-head">
       <div>
         <p class="rt-dialog-label"></p>
-        <h3 id="rt-dialog-title"></h3>
+        <h3 id="rt-dialog-title" tabindex="-1" autofocus></h3>
       </div>
-      <form method="dialog"><button class="rt-close" type="submit" aria-label="Закрыть список уроков" autofocus><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button></form>
+      <button class="rt-close" type="button" aria-label="Закрыть список уроков"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
     </div>
     <div class="rt-dialog-body" tabindex="0" role="region" aria-label="Список уроков"></div>
   </dialog>
@@ -499,7 +492,7 @@ document.addEventListener('error',function(event){
     <ul class="st-list">
       <li class="st-it" id="alena" style="--i:0">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-alena" aria-label="Алёна">
-          <span class="st-sk"><img src="img/stories/alena-600.webp?v=20261203" srcset="img/stories/alena-600.webp?v=20261203 600w, img/stories/alena-900.webp?v=20261203 900w" sizes="(max-width:720px) 100vw, 720px" width="900" height="1200" alt="Алёна" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img src="img/stories/alena-600.webp?v=20261203" srcset="img/stories/alena-400.webp?v=20261203 400w, img/stories/alena-600.webp?v=20261203 600w, img/stories/alena-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Алёна" loading="lazy" decoding="async"></span>
           <span class="st-vn" aria-hidden="true">Алёна</span>
         </button>
         <div class="st-pl" id="st-p-alena"><div class="st-pl-in">
@@ -509,7 +502,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="ivan" style="--i:1">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-ivan" aria-label="Иван">
-          <span class="st-sk"><img src="img/stories/ivan-600.webp?v=20261203" srcset="img/stories/ivan-600.webp?v=20261203 600w, img/stories/ivan-900.webp?v=20261203 900w" sizes="(max-width:720px) 100vw, 720px" width="900" height="1200" alt="Иван" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img src="img/stories/ivan-600.webp?v=20261203" srcset="img/stories/ivan-400.webp?v=20261203 400w, img/stories/ivan-600.webp?v=20261203 600w, img/stories/ivan-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Иван" loading="lazy" decoding="async"></span>
           <span class="st-vn" aria-hidden="true">Иван</span>
         </button>
         <div class="st-pl" id="st-p-ivan"><div class="st-pl-in">
@@ -519,7 +512,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="veronika" style="--i:2">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-veronika" aria-label="Вероника">
-          <span class="st-sk"><img src="img/stories/veronika-600.webp?v=20261203" srcset="img/stories/veronika-600.webp?v=20261203 600w, img/stories/veronika-900.webp?v=20261203 900w" sizes="(max-width:720px) 100vw, 720px" width="900" height="1200" alt="Вероника" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img src="img/stories/veronika-600.webp?v=20261203" srcset="img/stories/veronika-400.webp?v=20261203 400w, img/stories/veronika-600.webp?v=20261203 600w, img/stories/veronika-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Вероника" loading="lazy" decoding="async"></span>
           <span class="st-vn" aria-hidden="true">Вероника</span>
         </button>
         <div class="st-pl" id="st-p-veronika"><div class="st-pl-in">
@@ -529,7 +522,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="gaiduk" style="--i:3">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-gaiduk" aria-label="Иван">
-          <span class="st-sk"><img src="img/stories/gaiduk-600.webp?v=20261203" srcset="img/stories/gaiduk-600.webp?v=20261203 600w, img/stories/gaiduk-900.webp?v=20261203 900w" sizes="(max-width:720px) 100vw, 720px" width="900" height="1200" alt="Иван" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img src="img/stories/gaiduk-600.webp?v=20261203" srcset="img/stories/gaiduk-400.webp?v=20261203 400w, img/stories/gaiduk-600.webp?v=20261203 600w, img/stories/gaiduk-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Иван" loading="lazy" decoding="async"></span>
           <span class="st-vn" aria-hidden="true">Иван</span>
         </button>
         <div class="st-pl" id="st-p-gaiduk"><div class="st-pl-in">
@@ -539,7 +532,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="nariman" style="--i:4">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-nariman" aria-label="Нариман">
-          <span class="st-sk"><img src="img/stories/nariman-600.webp?v=20261203" srcset="img/stories/nariman-600.webp?v=20261203 600w, img/stories/nariman-900.webp?v=20261203 900w" sizes="(max-width:720px) 100vw, 720px" width="900" height="1200" alt="Нариман" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img src="img/stories/nariman-600.webp?v=20261203" srcset="img/stories/nariman-400.webp?v=20261203 400w, img/stories/nariman-600.webp?v=20261203 600w, img/stories/nariman-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Нариман" loading="lazy" decoding="async"></span>
           <span class="st-vn" aria-hidden="true">Нариман</span>
         </button>
         <div class="st-pl" id="st-p-nariman"><div class="st-pl-in">
@@ -549,7 +542,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="nastya" style="--i:5">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-nastya" aria-label="Настя">
-          <span class="st-sk"><img src="img/stories/nastya-600.webp?v=20261203" srcset="img/stories/nastya-600.webp?v=20261203 600w, img/stories/nastya-900.webp?v=20261203 900w" sizes="(max-width:720px) 100vw, 720px" width="900" height="1200" alt="Настя" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img src="img/stories/nastya-600.webp?v=20261203" srcset="img/stories/nastya-400.webp?v=20261203 400w, img/stories/nastya-600.webp?v=20261203 600w, img/stories/nastya-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Настя" loading="lazy" decoding="async"></span>
           <span class="st-vn" aria-hidden="true">Настя</span>
         </button>
         <div class="st-pl" id="st-p-nastya"><div class="st-pl-in">
@@ -774,11 +767,6 @@ document.addEventListener('error',function(event){
     <div class="ft-brand">
       <a class="ft-logo" href="./">VIMOTION</a>
       <p class="ft-d">Менторская программа по контенту для бизнеса</p>
-      <div class="ft-legal">
-        <p>ИП Сушнёв Валентин Андреевич</p>
-        <p>ИНН 775189986429, ОГРНИП 326774600180470</p>
-        <p class="ft-contact"><a href="tel:+79771301527">+7 977 130-15-27</a> <a href="mailto:Valentinyoutuube@gmail.com">Valentinyoutuube@gmail.com</a></p>
-      </div>
     </div>
     <div class="ft-links">
       <nav class="ft-nav" aria-label="Документы и контакты">
@@ -797,6 +785,10 @@ document.addEventListener('error',function(event){
       </nav>
       <p class="ft-note" id="ft-instagram-note">* Instagram принадлежит Meta Platforms Inc. Её деятельность по реализации Facebook и Instagram запрещена в России.</p>
     </div>
+  </div>
+  <div class="ft-legal">
+    <p>ИП Сушнёв Валентин Андреевич</p>
+    <p>ИНН 775189986429, ОГРНИП 326774600180470</p>
   </div>
   <div class="ft-wm" aria-hidden="true"></div>
 </footer>

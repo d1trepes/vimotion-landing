@@ -26,8 +26,19 @@
   if(btn)btn.addEventListener('click',play);
   card.addEventListener('click',function(e){if(e.target===card)play()});
 
+  var frame=card.parentNode, inset=frame.parentNode, arrow=frame.querySelector('.les-arrow');
+  if(arrow){
+    function fitArrows(){
+      var left=frame.offsetLeft,right=inset.clientWidth-left-frame.offsetWidth;
+      // При полном масштабе оставляем место для отступа и поворота стрелки.
+      inset.classList.toggle('has-arrow-space',Math.min(left,right)>=arrow.offsetWidth+10);
+    }
+    fitArrows();
+    if('ResizeObserver' in window)new ResizeObserver(fitArrows).observe(inset);
+    else addEventListener('vmviewport',fitArrows);
+  }
+
   /* ---------- рост обложки ---------- */
-  var frame=card.parentNode;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var tick=0,last=-1;
   function upd(){

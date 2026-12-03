@@ -3,12 +3,10 @@
 .ft-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(20px,4vw,52px)}
 .ft-logo{display:inline-block;font:400 34px/1 var(--logo);color:var(--on-red);transform:skewX(-11deg);text-decoration:none;letter-spacing:.01em}
 .ft-d{margin-top:8px;font:400 15px/1.45 var(--text);max-width:28em}
-.ft-legal,.ft-note{font:400 14px/1.55 var(--text);color:rgba(246,238,230,.73)}
-.ft-legal{margin-top:10px;overflow-wrap:anywhere}
-.ft-legal p + p{margin-top:4px}
-.ft-contact{display:flex;flex-wrap:wrap;gap:3px 14px}
-.ft-legal a{color:inherit;text-underline-offset:.2em}
-.ft-note{margin-top:10px;max-width:68ch;font-size:12px;line-height:1.4}
+.ft-note,.ft-legal{font:400 12px/1.4 var(--text)}
+.ft-note{margin-top:10px;max-width:68ch;color:rgba(246,238,230,.73)}
+.ft-legal{max-width:1240px;margin:clamp(16px,2.4vw,30px) auto 0;overflow-wrap:anywhere}
+.ft-legal p + p{margin-top:3px}
 .ft-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;align-items:start}
 .ft-nav-group{list-style:none;display:grid;gap:7px;min-width:0}
 .ft-nav-group li{min-width:0}
@@ -23,9 +21,7 @@
   .ft-in{grid-template-columns:minmax(0,1fr);gap:14px}
   .ft-logo{font-size:28px}
   .ft-d{font-size:14px}
-  .ft-legal,.ft-links{border-top:1px solid rgba(246,238,230,.16);padding-top:12px}
-  .ft-legal{margin-top:12px;font-size:13px}
-  .ft-legal .ft-contact{margin-top:7px}
+  .ft-links{border-top:1px solid rgba(246,238,230,.16);padding-top:12px}
   .ft-note{margin-top:13px}
   .ft-nav-group{gap:6px}
   .ft-nav{gap:12px 16px}

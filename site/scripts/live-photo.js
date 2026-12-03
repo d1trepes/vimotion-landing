@@ -1,5 +1,5 @@
 /* Живое фото: MP4, где верхняя половина кадра цвет, нижняя альфа. Рисуется в WebGL поверх постера.
-   Сначала виден постер. На телефоне видео готовится после его показа, на десктопе — во время заставки. */
+   При наличии заставки готовим первый кадр заранее. На слабой сети сначала показываем постер. */
 (function(){
   'use strict';
   var noop={video:null,start:function(){}};
@@ -9,7 +9,9 @@
   if(reduce||!pt||!cv||(navigator.connection&&navigator.connection.saveData)){
     window.vmLive=noop;return;
   }
-  var mobile=root.classList.contains('vm-touch'),deferred=mobile||!root.classList.contains('is-loading');
+  var mobile=root.classList.contains('vm-touch');
+  var warm=root.classList.contains('vm-pre-lock')&&!root.classList.contains('vm-low-data');
+  var deferred=!warm&&(mobile||!root.classList.contains('is-loading')||root.classList.contains('vm-pre-lock'));
 
   /* ---------- WebGL ---------- */
   var gl,hLoc,pxLoc,wrLoc,tex,wmImg,wOK=false,glOK=false;
@@ -125,6 +127,11 @@
     else{cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
   });
   video.addEventListener('seeked',draw);
+  video.addEventListener('loadeddata',function(){
+    if(!warm||!glOK||!root.classList.contains('vm-pre-lock')||document.hidden)return;
+    draw();
+    if(!started&&!video.paused)video.pause();
+  },{once:true});
 
   /* ---------- воспроизведение только на видимом первом экране ---------- */
   var observe=window.IntersectionObserver;
@@ -150,7 +157,7 @@
     setSrc();sync();
   }
   function queue(){
-    if(!deferred||started||dead||timer||!inView||!visible||covered||(poster&&!poster.complete))return;
+    if(!deferred||root.classList.contains('vm-pre-lock')||started||dead||timer||!inView||!visible||covered||(poster&&!poster.complete))return;
     timer=setTimeout(function(){
       timer=0;if(inView&&visible&&!covered)start();
     },root.classList.contains('vm-low-data')?1200:240);
@@ -165,7 +172,13 @@
   if(deferred){
     if(poster){poster.addEventListener('load',queue,{once:true});poster.addEventListener('error',queue,{once:true})}
     queue();
-  }else if(prepareRenderer())setSrc();else dead=true;
+  }else if(prepareRenderer()){
+    setSrc();
+    if(warm&&mobile){
+      var priming=video.play();
+      if(priming&&priming.catch)priming.catch(function(){});
+    }
+  }else dead=true;
   window.vmLive={
     video:video,
     start:start,

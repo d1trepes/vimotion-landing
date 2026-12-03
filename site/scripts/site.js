@@ -95,7 +95,7 @@ try{
 /* scripts/live-photo.js */
 try{
 /* Живое фото: MP4, где верхняя половина кадра цвет, нижняя альфа. Рисуется в WebGL поверх постера.
-   Сначала виден постер. На телефоне видео готовится после его показа, на десктопе — во время заставки. */
+   При наличии заставки готовим первый кадр заранее. На слабой сети сначала показываем постер. */
 (function(){
   'use strict';
   var noop={video:null,start:function(){}};
@@ -105,7 +105,9 @@ try{
   if(reduce||!pt||!cv||(navigator.connection&&navigator.connection.saveData)){
     window.vmLive=noop;return;
   }
-  var mobile=root.classList.contains('vm-touch'),deferred=mobile||!root.classList.contains('is-loading');
+  var mobile=root.classList.contains('vm-touch');
+  var warm=root.classList.contains('vm-pre-lock')&&!root.classList.contains('vm-low-data');
+  var deferred=!warm&&(mobile||!root.classList.contains('is-loading')||root.classList.contains('vm-pre-lock'));
 
   /* ---------- WebGL ---------- */
   var gl,hLoc,pxLoc,wrLoc,tex,wmImg,wOK=false,glOK=false;
@@ -221,6 +223,11 @@ try{
     else{cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
   });
   video.addEventListener('seeked',draw);
+  video.addEventListener('loadeddata',function(){
+    if(!warm||!glOK||!root.classList.contains('vm-pre-lock')||document.hidden)return;
+    draw();
+    if(!started&&!video.paused)video.pause();
+  },{once:true});
 
   /* ---------- воспроизведение только на видимом первом экране ---------- */
   var observe=window.IntersectionObserver;
@@ -246,7 +253,7 @@ try{
     setSrc();sync();
   }
   function queue(){
-    if(!deferred||started||dead||timer||!inView||!visible||covered||(poster&&!poster.complete))return;
+    if(!deferred||root.classList.contains('vm-pre-lock')||started||dead||timer||!inView||!visible||covered||(poster&&!poster.complete))return;
     timer=setTimeout(function(){
       timer=0;if(inView&&visible&&!covered)start();
     },root.classList.contains('vm-low-data')?1200:240);
@@ -261,7 +268,13 @@ try{
   if(deferred){
     if(poster){poster.addEventListener('load',queue,{once:true});poster.addEventListener('error',queue,{once:true})}
     queue();
-  }else if(prepareRenderer())setSrc();else dead=true;
+  }else if(prepareRenderer()){
+    setSrc();
+    if(warm&&mobile){
+      var priming=video.play();
+      if(priming&&priming.catch)priming.catch(function(){});
+    }
+  }else dead=true;
   window.vmLive={
     video:video,
     start:start,
@@ -358,54 +371,18 @@ try{
 (function(){
   'use strict';
   if(!('IntersectionObserver' in window))return;
+  var slow=document.documentElement.classList.contains('vm-low-data');
   var media=new IntersectionObserver(function(entries){
     entries.forEach(function(entry){
       if(!entry.isIntersecting)return;
       entry.target.querySelectorAll('img[loading="lazy"]').forEach(function(img){img.loading='eager'});
       media.unobserve(entry.target);
     });
-  },{rootMargin:'70% 0px'});
+  },{rootMargin:slow?'180px 0px':'360px 0px'});
   document.querySelectorAll('#people,#vacancies,#stories,#author').forEach(function(section){media.observe(section)});
 })();
 
-/* Фоновая догрузка картинок. Встроенный браузер Telegram начинает грузить loading="lazy" только у самого края экрана,
-   поэтому фото появлялись с задержкой уже на глазах. После загрузки первого экрана снимаем lazy по порядку страницы,
-   по 3 картинки за раз, чтобы к моменту прокрутки всё было в кеше. Обложка урока (фон) подключается так же. */
-(function(){
-  'use strict';
-  var root=document.documentElement;
-  if(root.classList.contains('vm-touch')||root.classList.contains('vm-low-data')){
-    var pain=document.getElementById('pain');
-    if(pain&&window.IntersectionObserver){
-      var nearby=new IntersectionObserver(function(entries){
-        if(entries[0].isIntersecting){pain.classList.add('cav');nearby.disconnect()}
-      },{rootMargin:'160px'});
-      nearby.observe(pain);
-    }
-    return;
-  }
-  function start(){
-    var list=[].slice.call(document.querySelectorAll('img[loading="lazy"]'));
-    document.documentElement.classList.add('cav');
-    var i=0,active=0;
-    function next(){
-      while(active<3&&i<list.length){
-        var img=list[i++];
-        if(img.complete&&img.naturalWidth)continue;
-        active++;
-        var done=function(){
-          img.removeEventListener('load',done);img.removeEventListener('error',done);
-          active--;next();
-        };
-        img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});
-        img.loading='eager';
-      }
-    }
-    next();
-  }
-  function later(){(window.requestIdleCallback||function(f){setTimeout(f,300)})(start,{timeout:1500})}
-  if(document.readyState==='complete')later();else addEventListener('load',later);
-})();
+/* Фоновая догрузка картинок. В полной версии далёкие изображения остаются в native lazy loading. */
 
 }catch(e){window.console&&console.error("scripts/perf.js",e)}
 /* scripts/hero-fit.js */
@@ -550,7 +527,10 @@ try{
     void root.offsetWidth;
     root.classList.add('is-go');
     countUp();
-    setTimeout(function(){if(window.vmLive)window.vmLive.start()},700);
+    function playPortrait(){if(window.vmLive)window.vmLive.start()}
+    if(!root.classList.contains('vm-pre-lock'))setTimeout(playPortrait,700);
+    else if(root.classList.contains('vm-low-data'))setTimeout(playPortrait,1100);
+    else playPortrait();
   }
   document.addEventListener('vm:open',open,{once:true});
 })();
@@ -612,12 +592,14 @@ try{
       document.fonts.load('400 1em "Inter"')
     ]).catch(function(){}).then(function(){return document.fonts.ready});
   }
-  /* на компьютере ждём первый кадр живого фото (общий предел тот же, 2,5 с), чтобы человек выезжал уже живым */
+  /* Ждём только первый кадр в пределах общего таймера загрузки. */
   function firstFrame(){
     var v=window.vmLive&&window.vmLive.video;
-    if(!v||!matchMedia('(pointer:fine)').matches)return Promise.resolve();
+    if(!root.classList.contains('vm-pre-lock')){
+      if(!v||!matchMedia('(pointer:fine)').matches)return Promise.resolve();
+    }
     return new Promise(function(res){
-      if(v.readyState>=2)return res();
+      if(!v||!v.getAttribute('src')||v.error||v.readyState>=2)return res();
       v.addEventListener('loadeddata',function(){res()},{once:true});
       v.addEventListener('error',function(){res()},{once:true});
     });
@@ -627,8 +609,6 @@ try{
     imgReady(document.querySelector('.pt img')),
     imgReady(document.querySelector('.wm img')),
     firstFrame()
-    /* на телефоне видео не ждём: пока оно грузится, виден постер, живое фото включается само, когда готово
-       (раньше ждали полной загрузки ролика, и в Telegram на мобильном интернете прелоадер висел до 4 с) */
   ];
   var done=0,ready=false;
   tasks.forEach(function(p){p.then(function(){done++})});
@@ -658,8 +638,16 @@ try{
   function open(){
     if(!root.classList.contains('is-loading'))return;
     root.classList.add('is-leaving');
+    var overlay=document.getElementById('pre');
+    function finish(event){
+      if(event&&(event.target!==overlay||event.propertyName!=='clip-path'))return;
+      root.classList.remove('vm-pre-lock');
+      if(event)root.classList.remove('is-leaving');
+      if(overlay)overlay.removeEventListener('transitionend',finish);
+    }
+    if(overlay&&root.classList.contains('vm-pre-lock'))overlay.addEventListener('transitionend',finish);
     document.dispatchEvent(new Event('vm:open'));
-    setTimeout(function(){root.classList.remove('is-leaving')},1100);
+    setTimeout(function(){finish();root.classList.remove('is-leaving')},1100);
   }
 })();
 
@@ -808,8 +796,19 @@ try{
   if(btn)btn.addEventListener('click',play);
   card.addEventListener('click',function(e){if(e.target===card)play()});
 
+  var frame=card.parentNode, inset=frame.parentNode, arrow=frame.querySelector('.les-arrow');
+  if(arrow){
+    function fitArrows(){
+      var left=frame.offsetLeft,right=inset.clientWidth-left-frame.offsetWidth;
+      // При полном масштабе оставляем место для отступа и поворота стрелки.
+      inset.classList.toggle('has-arrow-space',Math.min(left,right)>=arrow.offsetWidth+10);
+    }
+    fitArrows();
+    if('ResizeObserver' in window)new ResizeObserver(fitArrows).observe(inset);
+    else addEventListener('vmviewport',fitArrows);
+  }
+
   /* ---------- рост обложки ---------- */
-  var frame=card.parentNode;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var tick=0,last=-1;
   function upd(){
@@ -1001,8 +1000,9 @@ try{
   function target(){
     var progress;
     if(narrow.matches){
-      // Ход закреплённой сцены заканчивается ровно на пятой передаче.
-      progress=(hb-(compact?run:board).getBoundingClientRect().top)/mobileRange;
+      var distance=hb-(compact?run:board).getBoundingClientRect().top;
+      // На концах закрепления оставляем время на чтение и остановку ручки.
+      progress=compact?(distance-52)/Math.max(1,mobileRange-180):distance/mobileRange;
     }else{
       var r=run.getBoundingClientRect(),available=(window.vmVH||innerHeight)-hb;
       progress=pin?(hb-r.top)/Math.max(1,r.height-available):(hb+available*.68-r.top)/(r.height+available*.34);
@@ -1016,11 +1016,11 @@ try{
   function tick(now){
     var dt=Math.min(.05,(now-(last||now))/1000);last=now;
     var steps=Math.max(1,Math.ceil(dt/.008)),h=dt/steps;
+    var omega=compact&&!drag?18:OMEGA, speed=VMAX||(compact?4.6:0);
     for(var k=0;k<steps;k++){
-      var a=OMEGA*OMEGA*(goal-g)-2*OMEGA*v;
+      var a=omega*omega*(goal-g)-2*omega*v;
       v+=a*h;
-      /* при перетаскивании скорость ограничена: курсор можно увести с 4-й сразу ко 2-й, ручка пройдёт путь спокойно */
-      if(VMAX){if(v>VMAX)v=VMAX;else if(v<-VMAX)v=-VMAX}
+      if(speed)v=Math.max(-speed,Math.min(speed,v));
       g+=v*h;
     }
     if(Math.abs(goal-g)<.0008&&Math.abs(v)<.003){g=goal;v=0}
@@ -1038,15 +1038,7 @@ try{
       if(Math.abs(scrollY-lockY)>2&&performance.now()-lockT<1600)return;
       lock=null;
     }
-    var next=target();
-    if(compact){
-      // В закреплённой сцене положение не отстаёт от прокрутки на выходе.
-      if(next===g&&next===goal)return;
-      if(raf)cancelAnimationFrame(raf);
-      raf=last=v=0;
-      g=goal=next;
-      place(g);
-    }else go(next);
+    go(target());
   }
   addEventListener('wheel',unlock,{passive:true});addEventListener('touchstart',function(e){if(e.target!==knob)unlock()},{passive:true});
   addEventListener('keydown',unlock);
@@ -1449,6 +1441,8 @@ try{
     dialog.showModal();
     body.scrollTop=0;
   });
+
+  dialog.querySelector('.rt-close').addEventListener('click',function(){dialog.close()});
 
   dialog.addEventListener('pointerdown',function(event){outsideStart=event.target===dialog;});
   dialog.addEventListener('click',function(event){

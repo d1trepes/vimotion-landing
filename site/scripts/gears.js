@@ -101,8 +101,9 @@
   function target(){
     var progress;
     if(narrow.matches){
-      // Ход закреплённой сцены заканчивается ровно на пятой передаче.
-      progress=(hb-(compact?run:board).getBoundingClientRect().top)/mobileRange;
+      var distance=hb-(compact?run:board).getBoundingClientRect().top;
+      // На концах закрепления оставляем время на чтение и остановку ручки.
+      progress=compact?(distance-52)/Math.max(1,mobileRange-180):distance/mobileRange;
     }else{
       var r=run.getBoundingClientRect(),available=(window.vmVH||innerHeight)-hb;
       progress=pin?(hb-r.top)/Math.max(1,r.height-available):(hb+available*.68-r.top)/(r.height+available*.34);
@@ -116,11 +117,11 @@
   function tick(now){
     var dt=Math.min(.05,(now-(last||now))/1000);last=now;
     var steps=Math.max(1,Math.ceil(dt/.008)),h=dt/steps;
+    var omega=compact&&!drag?18:OMEGA, speed=VMAX||(compact?4.6:0);
     for(var k=0;k<steps;k++){
-      var a=OMEGA*OMEGA*(goal-g)-2*OMEGA*v;
+      var a=omega*omega*(goal-g)-2*omega*v;
       v+=a*h;
-      /* при перетаскивании скорость ограничена: курсор можно увести с 4-й сразу ко 2-й, ручка пройдёт путь спокойно */
-      if(VMAX){if(v>VMAX)v=VMAX;else if(v<-VMAX)v=-VMAX}
+      if(speed)v=Math.max(-speed,Math.min(speed,v));
       g+=v*h;
     }
     if(Math.abs(goal-g)<.0008&&Math.abs(v)<.003){g=goal;v=0}
@@ -138,15 +139,7 @@
       if(Math.abs(scrollY-lockY)>2&&performance.now()-lockT<1600)return;
       lock=null;
     }
-    var next=target();
-    if(compact){
-      // В закреплённой сцене положение не отстаёт от прокрутки на выходе.
-      if(next===g&&next===goal)return;
-      if(raf)cancelAnimationFrame(raf);
-      raf=last=v=0;
-      g=goal=next;
-      place(g);
-    }else go(next);
+    go(target());
   }
   addEventListener('wheel',unlock,{passive:true});addEventListener('touchstart',function(e){if(e.target!==knob)unlock()},{passive:true});
   addEventListener('keydown',unlock);

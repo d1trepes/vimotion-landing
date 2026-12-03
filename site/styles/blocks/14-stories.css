@@ -84,6 +84,12 @@
   .st-sk img,.st-it.is-on .st-sk img{left:50%;width:calc(100% + var(--st-open)*.09 + 2px);height:100%;
     transform:translateX(-50%) skewX(5deg);object-position:center 18%;
     filter:saturate(.65) brightness(.56);transition:filter .4s}
+  #ivan:not(.is-on) .st-sk img{width:calc(100% + 12px);object-position:53% 55%}
+  /* Более низкая плашка оставляет видимыми подбородок и шею в этом кадре. */
+  #ivan .st-pl-in{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #ivan .st-r{text-align:right}
+  #ivan.is-on .st-sk img{--ivan-lift:clamp(100px,28vw,130px);top:calc(-1*var(--ivan-lift));
+    height:calc(100% + var(--ivan-lift));transform-origin:50% calc(50% + var(--ivan-lift)/2);object-position:53% bottom}
   .st-it.is-on .st-sk img{filter:saturate(.78) brightness(.86)}
   .st-sk::after{transition:opacity .4s}
   .st-it.is-on .st-sk::after{opacity:1}

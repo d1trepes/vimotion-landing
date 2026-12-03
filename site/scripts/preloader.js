@@ -52,12 +52,14 @@
       document.fonts.load('400 1em "Inter"')
     ]).catch(function(){}).then(function(){return document.fonts.ready});
   }
-  /* на компьютере ждём первый кадр живого фото (общий предел тот же, 2,5 с), чтобы человек выезжал уже живым */
+  /* Ждём только первый кадр в пределах общего таймера загрузки. */
   function firstFrame(){
     var v=window.vmLive&&window.vmLive.video;
-    if(!v||!matchMedia('(pointer:fine)').matches)return Promise.resolve();
+    if(!root.classList.contains('vm-pre-lock')){
+      if(!v||!matchMedia('(pointer:fine)').matches)return Promise.resolve();
+    }
     return new Promise(function(res){
-      if(v.readyState>=2)return res();
+      if(!v||!v.getAttribute('src')||v.error||v.readyState>=2)return res();
       v.addEventListener('loadeddata',function(){res()},{once:true});
       v.addEventListener('error',function(){res()},{once:true});
     });
@@ -67,8 +69,6 @@
     imgReady(document.querySelector('.pt img')),
     imgReady(document.querySelector('.wm img')),
     firstFrame()
-    /* на телефоне видео не ждём: пока оно грузится, виден постер, живое фото включается само, когда готово
-       (раньше ждали полной загрузки ролика, и в Telegram на мобильном интернете прелоадер висел до 4 с) */
   ];
   var done=0,ready=false;
   tasks.forEach(function(p){p.then(function(){done++})});
@@ -98,7 +98,15 @@
   function open(){
     if(!root.classList.contains('is-loading'))return;
     root.classList.add('is-leaving');
+    var overlay=document.getElementById('pre');
+    function finish(event){
+      if(event&&(event.target!==overlay||event.propertyName!=='clip-path'))return;
+      root.classList.remove('vm-pre-lock');
+      if(event)root.classList.remove('is-leaving');
+      if(overlay)overlay.removeEventListener('transitionend',finish);
+    }
+    if(overlay&&root.classList.contains('vm-pre-lock'))overlay.addEventListener('transitionend',finish);
     document.dispatchEvent(new Event('vm:open'));
-    setTimeout(function(){root.classList.remove('is-leaving')},1100);
+    setTimeout(function(){finish();root.classList.remove('is-leaving')},1100);
   }
 })();

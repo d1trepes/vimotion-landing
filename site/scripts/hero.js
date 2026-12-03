@@ -24,7 +24,10 @@
     void root.offsetWidth;
     root.classList.add('is-go');
     countUp();
-    setTimeout(function(){if(window.vmLive)window.vmLive.start()},700);
+    function playPortrait(){if(window.vmLive)window.vmLive.start()}
+    if(!root.classList.contains('vm-pre-lock'))setTimeout(playPortrait,700);
+    else if(root.classList.contains('vm-low-data'))setTimeout(playPortrait,1100);
+    else playPortrait();
   }
   document.addEventListener('vm:open',open,{once:true});
 })();

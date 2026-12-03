@@ -27,6 +27,8 @@
     body.scrollTop=0;
   });
 
+  dialog.querySelector('.rt-close').addEventListener('click',function(){dialog.close()});
+
   dialog.addEventListener('pointerdown',function(event){outsideStart=event.target===dialog;});
   dialog.addEventListener('click',function(event){
     if(outsideStart&&event.target===dialog)dialog.close();
