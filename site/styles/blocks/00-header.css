@@ -14,7 +14,7 @@
 .hdr.is-dark .logo{color:var(--on-red)}
 .hdr.is-dark .burger{border-color:var(--on-red)}
 .hdr.is-dark:not(.is-menu) .burger i{background:var(--on-red);box-shadow:0 -5px 0 var(--on-red),0 5px 0 var(--on-red)}
-@media (min-width:1001px){.hdr.is-dark .nav a{color:var(--on-red)}}
+@media (min-width:1181px) and (min-aspect-ratio:13/10){.hdr.is-dark .nav a{color:var(--on-red)}}
 .logo{font:400 30px/1 var(--logo);color:var(--red);transform:skewX(-11deg);text-decoration:none;display:inline-block;letter-spacing:.01em}
 .nav{display:flex;gap:34px}
 .nav a{font:500 15px var(--text);color:var(--ink);text-decoration:none;position:relative}
@@ -31,7 +31,7 @@
   .nav a{font-size:14px}
 }
 /* меню не помещается в строку уже на вертикальном планшете */
-@media (max-width:1000px){
+@media (max-width:1180px), (max-aspect-ratio:13/10){
   .hdr .btn-line{height:42px}
   .burger{display:inline-flex;position:relative;z-index:2;transition:border-color .3s}
   .burger i{transition:background .3s,box-shadow .3s,transform .4s var(--ease)}

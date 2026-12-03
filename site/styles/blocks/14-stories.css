@@ -1,20 +1,20 @@
 /* Блок 14. Истории учеников.
-   Тёмный «асфальт», наклонные полосы-портреты (наклон -10°, как у логотипа). Активная полоса широкая и цветная,
-   внизу тёмная плашка: имя и цитата слева, сумма справа. Остальные ч/б с именем по вертикали.
+   Тёмный «асфальт», наклонные полосы-портреты (наклон -10°, как у логотипа). Активная полоса раскрывается,
+   внизу тёмная плашка: имя и цитата слева, сумма справа. Тёмные портреты и имена по вертикали.
    Красный только на плашке заголовка и главной кнопке.
    Вау-момент (scripts/stories.js): полосы въезжают справа по очереди, активная загорается цветом;
    наведение или касание раскрывает человека; пока никто не трогал, истории сменяются сами.
    Без JS и при prefers-reduced-motion всё стоит на месте, раскрыта Вероника. */
 
-.hero~.st,.st{--sk:-10deg;position:relative;overflow:hidden;color:var(--on-red);padding:144px var(--m) 136px;
+.hero~.st,.st{--sk:-10deg;position:relative;overflow:hidden;color:var(--on-red);padding:clamp(60px,9vh,96px) var(--m) clamp(58px,8vh,88px);
   background:#131313 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .st-in{max-width:1240px;margin:0 auto;text-align:center}
 .st-h.h2{color:var(--on-red);max-width:13em;margin:0 auto}
 .st-sub{max-width:34em;margin:24px auto 0;font:400 19px/1.5 var(--text);color:rgba(246,238,230,.6);text-wrap:pretty}
 
-.st-list{list-style:none;margin:72px 40px 0;display:flex;gap:14px;height:580px;text-align:left}
-.st-it{position:relative;flex:1 1 0;min-width:0;transform:skewX(var(--sk));transition:flex-grow 1.15s cubic-bezier(.33,0,.15,1)}
-.st-it.is-on{flex-grow:4.8}
+.st-list{list-style:none;width:min(76%,900px);margin:64px auto 0;display:flex;gap:14px;height:580px;text-align:left}
+.st-it{position:relative;container-type:inline-size;flex:1 1 0;min-width:0;transform:skewX(var(--sk));transition:flex-grow 1.15s cubic-bezier(.33,0,.15,1)}
+.st-it.is-on{flex-grow:4.5}
 .st-b{position:absolute;inset:0;display:block;width:100%;padding:0;border:0;background:#131313;cursor:pointer;overflow:hidden;color:inherit;font:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;
   /* обрезка по полосе в своём слое: при раскрытии (transform картинки) края не «искрят» светлой линией */
   isolation:isolate;-webkit-mask-image:linear-gradient(#000,#000);backface-visibility:hidden}
@@ -23,36 +23,34 @@
 .st-b::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-1px;height:3px;background:#131313;z-index:3;pointer-events:none}
 .st-b:focus-visible{outline:2px solid var(--on-red);outline-offset:3px}
 .st-sk{position:absolute;inset:0;overflow:hidden}
-.st-sk img{position:absolute;top:0;left:-40%;width:180%;max-width:none;height:100%;object-fit:cover;object-position:50% 30%;transform:skewX(10deg);
-  filter:grayscale(1) brightness(.62) contrast(1.1);transition:filter .8s var(--ease),left .75s var(--ease),width .75s var(--ease)}
-.st-it.is-on .st-sk img{left:-14%;width:128%;filter:none}
+.st-sk img{position:absolute;top:0;left:-40%;width:180%;max-width:none;height:100%;object-fit:cover;object-position:center top;transform:skewX(10deg);
+  filter:saturate(.65) brightness(.56);transition:filter .8s var(--ease),left .75s var(--ease),width .75s var(--ease)}
+.st-it.is-on .st-sk img{left:-14%;width:128%;filter:saturate(.78) brightness(.77)}
 .st-sk::after{content:"";position:absolute;inset:-3px;  /* с запасом: иначе по нижней кромке фото оставалась светлая полоска без затемнения */
   background:linear-gradient(180deg,transparent 45%,rgba(8,8,8,.75));opacity:0;transition:opacity .6s}
 .st-it.is-on .st-sk::after{opacity:1}
 .st-vn{position:absolute;left:50%;bottom:26px;transform:translateX(-50%) skewX(10deg);writing-mode:vertical-rl;rotate:180deg;
   font:900 24px/1 var(--cond);color:rgba(246,238,230,.85);white-space:nowrap;transition:opacity .3s}
 .st-it.is-on .st-vn{opacity:0}
-/* компьютер: фото фиксированного размера по центру полосы; при раскрытии меняется только масштаб (transform),
-   картинка не пересчитывается, полоса просто открывает её шире; раскрытие медленное и мягкое (scripts/stories.js открывает с задержкой наведения) */
+/* Верх портретов привязан к верху полосы, чтобы раскрытие не срезало голову. */
 @media (min-width:901px){
-  .st-sk img{left:50%;top:0;width:var(--sw,660px);height:auto;aspect-ratio:3/4;transform-origin:50% 35%;
-    transform:translate(-50%,var(--sy,-90px)) skewX(10deg) scale(.76);
-    transition:transform 1.15s cubic-bezier(.33,0,.15,1),filter 1s var(--ease)}
-  .st-it.is-on .st-sk img{left:50%;width:var(--sw,660px);transform:translate(-50%,var(--sy,-90px)) skewX(10deg) scale(1)}
+  .st-sk img,.st-it.is-on .st-sk img{left:50%;top:0;width:var(--sw,470px);height:100%;
+    transform:translateX(-50%) skewX(10deg);object-fit:cover;object-position:center top;
+    transition:filter .7s var(--ease)}
 }
-@media (min-width:901px) and (max-width:1180px){.st-list{--sw:560px;--sy:-74px}}
+@media (min-width:901px) and (max-width:1180px){.st-list{--sw:405px}}
 
 /* плашка с именем, цитатой и суммой */
-.st-pl{position:absolute;left:44px;right:30px;bottom:26px;padding:20px 26px 20px 30px;background:rgba(14,14,14,.66);
+.st-pl{position:absolute;inset-inline:clamp(12px,5cqi,26px);bottom:26px;padding:clamp(14px,6cqi,24px);background:rgba(14,14,14,.66);
   opacity:0;visibility:hidden;transform:translateY(12px);
   transition:opacity .45s,transform .6s var(--ease),visibility 0s .45s;pointer-events:none}
-.st-it.is-on .st-pl{opacity:1;visibility:visible;transform:none;transition:opacity .5s .35s,transform .7s .35s var(--ease),visibility 0s}
-.st-pl-in{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;transform:skewX(10deg)}
+.st-it.is-on .st-pl{opacity:1;visibility:visible;transform:none;transition:opacity .45s .5s,transform .55s .5s var(--ease),visibility 0s}
+.st-pl-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:clamp(10px,4cqi,20px);transform:skewX(10deg)}
 .st-nm{font:900 28px/1 var(--cond);color:var(--on-red)}
 .st-q{margin-top:8px;font:400 15px/1.35 var(--text);color:rgba(246,238,230,.66)}
-.st-r{flex:none;text-align:right}
-.st-sum{font:900 44px/.95 var(--cond);letter-spacing:-.01em;color:var(--on-red);white-space:nowrap}
-.st-t{display:block;margin-top:4px;font:400 13px/1.2 var(--text);color:rgba(246,238,230,.6)}
+.st-r{min-width:0;text-align:right}
+.st-sum{font:900 clamp(31px,10.8cqi,44px)/.95 var(--cond);letter-spacing:-.01em;color:var(--on-red);white-space:nowrap}
+.st-t{display:block;margin-top:4px;font:400 13px/1.2 var(--text);color:rgba(246,238,230,.6);overflow-wrap:anywhere}
 
 .st-acts{margin-top:64px;display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
 .st-btn-o{background:transparent;color:var(--on-red);box-shadow:inset 0 0 0 1.5px rgba(246,238,230,.55)}
@@ -62,47 +60,39 @@
 .st.is-wait .st-it{opacity:0;translate:140px 0}
 .st.is-in .st-it{animation:st-in 1s var(--ease) both;animation-delay:calc(var(--i) * 80ms)}
 @keyframes st-in{from{opacity:0;translate:140px 0}to{opacity:1;translate:0 0}}
-.st.is-wait .st-it.is-on .st-sk img,.st.is-in.is-fresh .st-it.is-on .st-sk img{filter:grayscale(1) brightness(.62) contrast(1.1)}
+.st.is-wait .st-it.is-on .st-sk img,.st.is-in.is-fresh .st-it.is-on .st-sk img{filter:saturate(.65) brightness(.56)}
 
 @media (max-width:1180px){
-  .hero~.st,.st{padding:120px var(--m)}
-  .st-list{height:500px;margin:64px 24px 0;gap:10px}
-  .st-pl{left:36px;right:22px;bottom:20px;padding:16px 20px 16px 24px}
-  .st-nm{font-size:24px}.st-q{font-size:14px}.st-sum{font-size:36px}
+  .st-list{height:500px;margin-top:58px;gap:10px}
+  .st-pl{bottom:20px}
+  .st-nm{font-size:24px}.st-q{font-size:14px}
   .st-vn{font-size:21px}
 }
 @media (max-width:900px){
-  /* 20.11 мобильная: отступ сверху как у трёх китов; полосы не выходят за сетку: ширина полосы уменьшена
-     на величину наклона (высота × tg 5°), поэтому косые края ровно по полям страницы и в закрытом, и в раскрытом виде.
-     По умолчанию ничего не раскрыто; тап раскрывает, повторный закрывает (scripts/stories.js).
-     В закрытых полосах на уровне середины видны глаза (--ey: где глаза на фото, доля высоты) */
-  .hero~.st,.st{--sk:-5deg;--tg:.0875;--st-open:clamp(320px,113vw,440px);padding:64px var(--m) 72px}
+  .hero~.st,.st{--sk:-5deg;--tg:.0875;--st-open:clamp(340px,88vw,530px);padding:58px var(--m) 52px}
   .st-sub{font-size:16px;margin-top:16px}
-  .st-list{flex-direction:column;align-items:center;height:auto;margin:32px 0 0;gap:10px}
-  /* 20.11 (третий круг, плавность): все полосы одной ширины (по раскрытой), анимируется только высота полосы и transform фото;
-     без маски-слоя и без анимации filter (ч/б → цвет переключается один раз посередине раскрытия) — так не лагает на iPhone */
-  .st-it{--sh:66px;flex:none;height:var(--sh);width:calc(100% - var(--st-open)*var(--tg));transition:height .55s cubic-bezier(.33,0,.15,1)}
-  .st-it.is-on{flex:none;--sh:var(--st-open)}
+  .st-list{width:100%;flex-direction:column;align-items:center;height:auto;margin:32px auto 0;gap:10px}
+  .st-it{--sh:98px;flex:none;height:var(--sh);width:min(440px,calc(92% - var(--st-open)*var(--tg)));interpolate-size:allow-keywords;transition:height .55s cubic-bezier(.33,0,.15,1)}
+  .st-it.is-on{display:grid;grid-template-rows:minmax(var(--st-open),auto);height:auto}
+  .st-it.is-on .st-b{position:relative;inset:auto;grid-area:1/1;height:100%;background:#191615}
   .st-b{-webkit-mask-image:none;mask-image:none;isolation:auto}
-  .st-sk img,.st-it.is-on .st-sk img{left:-10%;width:120%;height:auto;aspect-ratio:3/4;object-fit:cover;top:0;
-    transform:translateY(calc(33px - var(--ey,.38)*100%)) skewX(5deg);
-    filter:grayscale(1) brightness(.62) contrast(1.1);
-    transition:transform .55s cubic-bezier(.33,0,.15,1),filter 0s .12s}
-  /* сдвиг ограничен так, чтобы низ фото не поднимался выше низа полосы */
-  .st-it.is-on .st-sk img{transform:translateY(min(0px,max(calc(var(--st-open) - 100%),calc(158px - var(--ey,.38)*100%)))) skewX(5deg);filter:none;transition:transform .55s cubic-bezier(.33,0,.15,1),filter 0s .2s}
+  .st-sk img{left:calc(100% - 115px);width:105px;height:100%;top:0;transform:skewX(5deg);object-position:center 25%;
+    filter:saturate(.65) brightness(.56);transition:left .55s var(--ease),width .55s var(--ease),filter .4s}
+  .st-it.is-on .st-sk img{left:-7%;width:114%;object-fit:cover;object-position:center 14%;filter:saturate(.78) brightness(.86)}
   .st-sk::after{transition:opacity .4s}
-  #alena{--ey:.33}#ivan{--ey:.445}#veronika{--ey:.375}#gaiduk{--ey:.425}#nariman{--ey:.39}#nastya{--ey:.32}
+  .st-it.is-on .st-sk::after{opacity:1}
   .st-vn{writing-mode:horizontal-tb;rotate:0deg;left:22px;bottom:auto;top:50%;transform:translateY(-50%) skewX(5deg);font-size:22px;
     text-shadow:0 1px 12px rgba(0,0,0,.55)}
-  .st-pl{left:18px;right:18px;bottom:14px;padding:14px 16px}
+  .st-it.is-on .st-pl{position:relative;inset:auto;grid-area:1/1;align-self:end;margin:0 10px 12px;
+    background:rgba(22,17,15,.88);padding:15px clamp(15px,3vw,26px)}
   .st-pl-in{gap:12px;transform:skewX(5deg)}
-  .st-nm{font-size:22px}.st-q{font-size:12px}.st-sum{font-size:30px}.st-t{font-size:11px}
-  .st-acts{margin-top:40px;flex-direction:column-reverse}
+  .st-nm{font-size:22px}.st-q{font-size:14px}.st-t{font-size:13px}
+  .st-acts{margin-top:34px;flex-direction:column-reverse}
   .st.is-wait .st-it{translate:0 40px}
   @keyframes st-in{from{opacity:0;translate:0 40px}to{opacity:1;translate:0 0}}
 }
-@media (max-width:420px){
-  .st-pl-in{flex-direction:column;align-items:start;gap:8px}
+@container (max-width:345px){
+  .st-pl-in{grid-template-columns:minmax(0,1fr);gap:9px}
   .st-r{text-align:left}
 }
 

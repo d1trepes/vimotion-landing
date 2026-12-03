@@ -15,19 +15,16 @@
     var v=document.createElement('video');
     v.src=card.getAttribute('data-src');
     v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
-    v.poster=card.getAttribute('data-poster')||'';
+    v.addEventListener('loadeddata',function(){v.classList.add('has-frame')},{once:true});
+    v.addEventListener('error',function(){
+      v.remove();card.classList.remove('is-on');btn.focus({preventScroll:true});
+    },{once:true});
     card.appendChild(v);card.classList.add('is-on');
     var p=v.play();if(p&&p.catch)p.catch(function(){});
     v.focus({preventScroll:true});
   }
   if(btn)btn.addEventListener('click',play);
   card.addEventListener('click',function(e){if(e.target===card)play()});
-
-  /* ---------- обложка (фон карточки) подгружается, когда блок подъезжает к экрану ---------- */
-  if('IntersectionObserver' in window){
-    var bgIO=new IntersectionObserver(function(es){if(es[0].isIntersecting){card.classList.add('bg');bgIO.disconnect()}},{rootMargin:'100% 0px'});
-    bgIO.observe(card);
-  }else card.classList.add('bg');
 
   /* ---------- рост обложки ---------- */
   var frame=card.parentNode;

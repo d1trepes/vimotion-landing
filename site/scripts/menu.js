@@ -1,4 +1,4 @@
-/* Мобильное меню (до 1000 px): бургер открывает тёмную шторку с пунктами меню.
+/* Мобильное и планшетное меню: бургер открывает тёмную шторку с пунктами меню.
    Закрывается повторным нажатием, переходом по пункту или клавишей Esc. Пока шторка открыта, страница не прокручивается. */
 (function(){
   'use strict';
@@ -16,7 +16,7 @@
   /* тап по затемнению (псевдоэлемент шапки) закрывает меню */
   hdr.addEventListener('click',function(e){if(e.target===hdr&&hdr.classList.contains('is-menu'))set(false)});
   addEventListener('keydown',function(e){if(e.key==='Escape'&&hdr.classList.contains('is-menu')){set(false);btn.focus()}});
-  matchMedia('(min-width:1001px)').addEventListener('change',function(m){if(m.matches)set(false)});
+  matchMedia('(max-width:1180px), (max-aspect-ratio:13/10)').addEventListener('change',function(m){if(!m.matches)set(false)});
 })();
 
 /* Шапка скрывается при прокрутке вниз и возвращается при движении вверх. */

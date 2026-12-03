@@ -1,85 +1,50 @@
 /* Блок 12. Ментор: «Трасса с табло» (20.11, вместо пропуска на ленте).
-   По центру заголовок и абзац. Ниже трасса от $1 000 до $3 000 с шашечным флагом: пройденная часть сплошная,
-   оставшаяся пунктиром, на границе круглое фото Артёма в красном кольце. Под трассой чёрное табло с шашечной кромкой
-   и тремя цифрами через тонкие разделители; на телефоне цифры идут строками.
-   Вау-момент (scripts/mentor.js): Артём едет по трассе от старта, за ним прорисовывается сплошная линия,
-   затем табло поднимается и цифры зажигаются по очереди. Без JS и при prefers-reduced-motion всё стоит на месте. */
+   Заголовок и текст про команду. Маркер с гонщиками проезжает по исходной шкале. */
 
-.mn{--at:62%;padding:144px var(--m) 152px}
+.mn{--at:62%;padding:clamp(54px,7vh,76px) var(--m) clamp(52px,8vh,90px)}
 .mn-in{max-width:1180px;margin:0 auto}
 .mn-h.h2{max-width:15em;margin:0 auto;font-size:min(4.6vw,66px)}
-.mn-nw{white-space:nowrap}
 .mn-lead{max-width:34em;margin:30px auto 0;text-align:center;font:400 20px/1.5 var(--text);color:var(--muted);text-wrap:pretty}
 
 /* трасса */
-.mn-track{position:relative;height:170px;margin-top:88px}
-.mn-line{position:absolute;left:11px;right:17px;top:84px;height:2px;
+.mn-track{--racer-size:152px;--track-y:104px;position:relative;height:214px;margin-top:45px}
+.mn-line{position:absolute;left:11px;right:17px;top:var(--track-y);height:2px;
   background:repeating-linear-gradient(90deg,rgba(17,17,17,.35) 0 14px,transparent 14px 26px)}
 .mn-line i{position:absolute;left:0;top:0;bottom:0;width:var(--at);background:#8b8682;transform-origin:0 50%}
-.mn-pt{position:absolute;top:84px;translate:0 -50%;display:grid}
+.mn-pt{position:absolute;top:var(--track-y);translate:0 -50%;display:grid}
 .mn-pt b{position:absolute;bottom:32px;font:900 44px/1 var(--cond);white-space:nowrap;color:var(--ink)}
 .mn-p1{left:0}.mn-p1 b{left:0}
 .mn-p3{right:0}.mn-p3 b{right:0}
 .mn-dot{width:22px;height:22px;border-radius:50%;background:var(--cream);border:2px solid #111}
 .mn-flag{width:34px;height:22px;background:conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/11px 11px}
-.mn-car{position:absolute;top:84px;left:calc(11px + (100% - 28px)*.62);translate:-50% -50%;width:112px;height:112px;border-radius:50%;overflow:hidden;
-  background:#d9cec5;box-shadow:0 0 0 6px var(--cream),0 0 0 8px var(--red),0 20px 30px -10px rgba(40,10,0,.4)}
-.mn-car img{width:100%;height:100%;object-fit:cover}
-
-/* табло */
-.mn-fx{position:relative;overflow:hidden;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  margin-top:64px;padding:44px 0;border-radius:0;background:#121212;color:var(--on-red)}
-.mn-fx::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;opacity:.9;
-  background:conic-gradient(#121212 25%,#F6EEE6 0 50%,#121212 0 75%,#F6EEE6 0) 0 0/10px 10px}
-.mn-fx li{padding:6px 48px;border-left:1px solid rgba(246,238,230,.14)}
-.mn-fx li:first-child{border-left:0}
-.mn-fx b{display:block;font:900 64px/.95 var(--cond);letter-spacing:-.01em}
-.mn-fx span{display:block;margin-top:12px;max-width:14em;font:400 15px/1.4 var(--text);color:rgba(246,238,230,.6)}
+.mn-car{position:absolute;top:var(--track-y);left:calc(11px + (100% - 28px)*.62);translate:-50% -50%;width:var(--racer-size);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 36%,#51413b,#242120 73%);
+  box-shadow:0 0 0 5px var(--cream),0 0 0 7px var(--red),0 10px 24px -8px #2b140975}
+.mn-car img{position:absolute;left:50%;bottom:-12%;translate:-50% 0;width:130%;max-width:none;
+  height:128%;object-fit:contain;filter:drop-shadow(0 5px 5px #1e0e0e42)}
 
 /* анимация: классы ставит scripts/mentor.js */
-.mn.is-wait .mn-car{left:11px}
+.mn.is-wait .mn-car{left:max(11px,calc(var(--racer-size)*.65 - var(--m) + 8px))}
 .mn.is-wait .mn-line i{transform:scaleX(0)}
-.mn.is-wait .mn-fx{opacity:0;transform:translateY(40px)}
-.mn.is-wait .mn-fx li{opacity:0}
 .mn.is-go .mn-car{transition:left 1.8s cubic-bezier(.45,0,.2,1)}
 .mn.is-go .mn-line i{transition:transform 1.8s cubic-bezier(.45,0,.2,1)}
-/* 20.11: табло появляется быстрее, не дожидаясь, пока Артём доедет */
-.mn.is-go .mn-fx{transition:opacity .5s .2s,transform .7s .2s var(--ease)}
-.mn.is-go .mn-fx li{transition:opacity .45s}
-.mn.is-go .mn-fx li:nth-child(1){transition-delay:.4s}
-.mn.is-go .mn-fx li:nth-child(2){transition-delay:.52s}
-.mn.is-go .mn-fx li:nth-child(3){transition-delay:.64s}
 
 @media (max-width:1180px){
-  .mn{padding:120px var(--m) 128px}
   .mn-lead{font-size:18px}
-  .mn-track{margin-top:72px}
   .mn-pt b{font-size:38px}
-  .mn-fx{margin-top:52px;padding:36px 0}
-  .mn-fx li{padding:6px 32px}
-  .mn-fx b{font-size:52px}
 }
 @media (max-width:720px){
-  .mn{padding:88px var(--m) 96px}
+  .mn{padding:50px var(--m) 50px}
   .mn-h.h2{font-size:min(10.2vw,42px)}
   .mn-lead{margin-top:20px;font-size:16.5px}
-  .mn-track{height:132px;margin-top:48px}
-  .mn-line{left:8px;right:12px;top:72px}
-  .mn-pt{top:72px}
+  .mn-track{--racer-size:106px;--track-y:84px;height:169px;margin-top:41px}
+  .mn-line{left:8px;right:12px}
   .mn-pt b{bottom:26px;font-size:28px}
   .mn-dot{width:16px;height:16px}
   .mn-flag{width:24px;height:16px;background-size:8px 8px}
-  .mn-car{top:72px;left:calc(8px + (100% - 20px)*.62);width:58px;height:58px;box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--red),0 12px 18px -8px rgba(40,10,0,.4)}
-  .mn.is-wait .mn-car{left:8px}
-  .mn-fx{grid-template-columns:1fr;margin-top:28px;padding:22px 22px 8px;border-radius:0}
-  .mn-fx::before{height:8px;background-size:8px 8px}
-  .mn-fx li{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:16px;padding:16px 0;border-left:0;border-top:1px solid rgba(246,238,230,.14)}
-  .mn-fx li:first-child{border-top:0}
-  .mn-fx b{font-size:40px}
-  .mn-fx span{margin-top:0;font-size:14px}
+  .mn-car{left:calc(8px + (100% - 20px)*.62);box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--red)}
 }
 @media (prefers-reduced-motion:reduce){
   .mn.is-wait .mn-car{left:calc(11px + (100% - 28px)*.62)}
   .mn.is-wait .mn-line i{transform:none}
-  .mn.is-wait .mn-fx,.mn.is-wait .mn-fx li{opacity:1;transform:none}
 }

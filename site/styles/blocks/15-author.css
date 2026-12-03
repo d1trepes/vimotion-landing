@@ -5,7 +5,7 @@
    за курсором. Тап по левой трети назад, по остальному вперёд, свайп, стрелки, клавиатура.
    Без JS видна первая карточка; при prefers-reduced-motion без автосмены, наклона и полёта. */
 
-.au{--sk:-10deg;padding:152px var(--m) 152px;overflow:hidden}
+.au{--sk:-10deg;padding:clamp(66px,10vh,108px) var(--m) clamp(24px,4vh,44px);overflow:hidden;isolation:isolate}
 .au-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:96px;align-items:center}
 .au-h.h2{text-align:left;max-width:12em;font-size:min(4.6vw,66px)}
 .au-sub{margin-top:28px;max-width:30em;font:400 20px/1.5 var(--text);color:var(--muted);text-wrap:pretty}
@@ -16,7 +16,7 @@
   transform:rotateY(var(--ry,-10deg)) rotateX(var(--rx,4deg));transition:transform .5s var(--ease);
   cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .au-card{position:absolute;inset:0;margin:0;border-radius:0;overflow:hidden;background:#1a1a1a;will-change:transform;backface-visibility:hidden;
-  box-shadow:0 40px 70px -30px rgba(40,10,0,.5),0 6px 16px rgba(40,10,0,.12);
+  box-shadow:0 14px 28px -17px rgba(40,10,0,.46),0 3px 8px rgba(40,10,0,.10);
   transition:transform 1s cubic-bezier(.33,0,.15,1),opacity .6s}
 /* затемнение карточек в глубине стопки слоем с прозрачностью, а не filter: так дешевле и плавнее */
 .au-card::before{content:"";position:absolute;inset:0;z-index:3;background:#000;opacity:0;pointer-events:none;transition:opacity 1s cubic-bezier(.33,0,.15,1)}
@@ -25,6 +25,16 @@
 .au-card[data-pos="3"]::before,.au-card[data-pos="4"]::before{opacity:.5}
 .au-card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .au-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32),transparent 16%,transparent 56%,rgba(0,0,0,.8))}
+.au-gag{display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;
+  gap:20px;padding:12% 6% 8%;background:#151314;color:#f5eee7}
+.au-gag::after{display:none}
+.au-gag img{display:block;width:100%;height:100%;object-fit:contain}
+@font-face{font-family:Unbounded;src:url(../../fonts/unbounded-gagency.ttf) format("truetype");
+  font-weight:100 900;font-display:swap;unicode-range:U+002D,U+0041,U+0043,U+0045,U+0047,U+004E,U+0059}
+.au-gag-cap b{display:block;font:800 clamp(24px,3.8vw,40px)/1.1 Unbounded,var(--display);letter-spacing:-.045em}
+.au-gag-names,.au-gag-note{display:block;font:500 clamp(12px,2vw,16px)/1.35 var(--text);color:#e1d7cf}
+.au-gag-names{margin-top:9px}
+.au-gag-note{margin-top:9px;max-width:23em;color:#b8aaa0}
 /* места в стопке */
 .au-card[data-pos="0"]{z-index:5;transform:none}
 .au-card[data-pos="1"]{z-index:4;transform:translateX(34px) rotate(3.5deg) scale(.95)}
@@ -52,13 +62,12 @@
 
 
 @media (max-width:1180px){
-  .au{padding:128px var(--m)}
   .au-in{grid-template-columns:minmax(0,1fr) 380px;gap:48px}
   .au-tilt{width:320px}
   .au-cap b{font-size:38px}.au-cap span{font-size:15px}
 }
 @media (max-width:720px){
-  .au{padding:80px var(--m)}
+  .au{padding:52px var(--m) 26px}
   .au-in{grid-template-columns:1fr;gap:44px}
   /* 20.11: на телефоне заголовок и подзаголовок по центру, как во всех блоках */
   .au-tx{text-align:center}

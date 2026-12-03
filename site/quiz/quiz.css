@@ -184,6 +184,9 @@ h1{font:900 clamp(44px,7vw,80px)/.94 var(--cond);letter-spacing:-.005em;margin-b
   .option:hover{transform:none}
 }
 
+.quiz-footer{padding:10px 16px 22px;text-align:center;font-size:.875rem}
+.quiz-footer a{color:inherit;text-underline-offset:.2em}
+
 /* Карта трассы (quiz-track.js добавляет панель .qmap и класс has-qmap на <html>).
    Компьютер: слева тёмная панель с трассой на 10 отметок, справа вопросы; прямая дорожка прогресса скрыта.
    Телефон и узкий планшет: панели нет, прогресс показывает прямая дорожка с болидом. */

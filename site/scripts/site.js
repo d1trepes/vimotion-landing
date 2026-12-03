@@ -1,6 +1,6 @@
 /* scripts/menu.js */
 try{
-/* Мобильное меню (до 1000 px): бургер открывает тёмную шторку с пунктами меню.
+/* Мобильное и планшетное меню: бургер открывает тёмную шторку с пунктами меню.
    Закрывается повторным нажатием, переходом по пункту или клавишей Esc. Пока шторка открыта, страница не прокручивается. */
 (function(){
   'use strict';
@@ -18,7 +18,7 @@ try{
   /* тап по затемнению (псевдоэлемент шапки) закрывает меню */
   hdr.addEventListener('click',function(e){if(e.target===hdr&&hdr.classList.contains('is-menu'))set(false)});
   addEventListener('keydown',function(e){if(e.key==='Escape'&&hdr.classList.contains('is-menu')){set(false);btn.focus()}});
-  matchMedia('(min-width:1001px)').addEventListener('change',function(m){if(m.matches)set(false)});
+  matchMedia('(max-width:1180px), (max-aspect-ratio:13/10)').addEventListener('change',function(m){if(!m.matches)set(false)});
 })();
 
 /* Шапка скрывается при прокрутке вниз и возвращается при движении вверх. */
@@ -354,6 +354,20 @@ try{
   [].forEach.call(document.querySelectorAll('.hero,main>section'),function(s){io.observe(s)});
 })();
 
+/* Догружаем портреты и коллажи заранее, в том числе во встроенных браузерах. */
+(function(){
+  'use strict';
+  if(!('IntersectionObserver' in window))return;
+  var media=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(!entry.isIntersecting)return;
+      entry.target.querySelectorAll('img[loading="lazy"]').forEach(function(img){img.loading='eager'});
+      media.unobserve(entry.target);
+    });
+  },{rootMargin:'70% 0px'});
+  document.querySelectorAll('#people,#vacancies,#stories,#author').forEach(function(section){media.observe(section)});
+})();
+
 /* Фоновая догрузка картинок. Встроенный браузер Telegram начинает грузить loading="lazy" только у самого края экрана,
    поэтому фото появлялись с задержкой уже на глазах. После загрузки первого экрана снимаем lazy по порядку страницы,
    по 3 картинки за раз, чтобы к моменту прокрутки всё было в кеше. Обложка урока (фон) подключается так же. */
@@ -372,7 +386,6 @@ try{
   }
   function start(){
     var list=[].slice.call(document.querySelectorAll('img[loading="lazy"]'));
-    var les=document.getElementById('les-card');if(les)les.classList.add('bg');
     document.documentElement.classList.add('cav');
     var i=0,active=0;
     function next(){
@@ -380,7 +393,10 @@ try{
         var img=list[i++];
         if(img.complete&&img.naturalWidth)continue;
         active++;
-        var done=function(){active--;next()};
+        var done=function(){
+          img.removeEventListener('load',done);img.removeEventListener('error',done);
+          active--;next();
+        };
         img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});
         img.loading='eager';
       }
@@ -394,127 +410,116 @@ try{
 }catch(e){window.console&&console.error("scripts/perf.js",e)}
 /* scripts/hero-fit.js */
 try{
-/* Блок 1: первый экран подстраивается под окно и растёт по высоте на низких экранах.
-   Отступ снизу равен боковым полям. Без JS работает CSS-вёрстка. */
+/* Общая геометрия живого портрета и постера. Просветы измеряются до силуэта. */
 (function(){
   'use strict';
-  var root=document.documentElement,hero=document.getElementById('hero');
+  var hero=document.getElementById('hero');
   if(!hero)return;
-  var inn=hero.querySelector('.hero-in'),wm=hero.querySelector('.wm'),pt=document.getElementById('pt'),
-      copy=hero.querySelector('.copy'),stats=hero.querySelector('.stats'),hdr=document.querySelector('.hdr');
-  var WM=471/1600,PT=690/744;
-  /* силуэт человека по всей петле: левый и правый край в долях ширины кадра, 32 полосы сверху вниз */
-  var SL=[1,.467,.402,.366,.344,.33,.319,.312,.308,.304,.301,.301,.301,.304,.319,.33,.377,.377,.366,.304,.239,.174,.134,.116,.101,.087,.076,.065,.058,.054,.047,.04],
-      SR=[0,.529,.612,.652,.667,.681,.699,.707,.707,.717,.721,.717,.707,.692,.699,.681,.656,.645,.641,.699,.764,.826,.877,.895,.906,.92,.931,.938,.942,.949,.957,.96];
-  /* те же границы, что в 01-hero.css */
-  var mqT=matchMedia('(max-width:1480px)'),mqP=matchMedia('(max-width:679px)');
+  var frame=hero.querySelector('.hero-in'), art=hero.querySelector('.hero-visual'),
+      pt=hero.querySelector('.pt'), copy=hero.querySelector('.copy'), stats=hero.querySelector('.stats');
+  var stacked=matchMedia('(max-width:740px)');
+  var side=matchMedia('(max-width:1180px), (max-aspect-ratio:13/10)');
+  var aspect=744/690, markRatio=471/1600;
+  /* Границы альфа-канала постера с шагом в 5% высоты. */
+  var silhouette=[[.5,.5],[.5,.5],[.386,.625],[.345,.664],[.324,.69],[.31,.706],[.305,.714],
+    [.305,.715],[.305,.696],[.321,.687],[.364,.657],[.38,.628],[.36,.649],[.251,.753],
+    [.163,.841],[.12,.891],[.095,.911],[.078,.929],[.062,.94],[.055,.949],[.044,.956]];
+  var pending=0;
 
-  /* высота окна без панелей браузера: --vhl из <head> (на телефонах фиксируется при загрузке), иначе svh */
-  var probe=document.createElement('div');
-  probe.style.cssText='position:fixed;left:0;top:0;width:0;height:var(--vhl,100svh);visibility:hidden;pointer-events:none';
-  document.body.appendChild(probe);
-
-  function px(v){return Math.round(v*100)/100+'px'}
-  function reset(){
-    root.classList.remove('vm-fit');
-    hero.style.removeProperty('--hero-height');
-    [wm,pt,copy,stats].forEach(function(e){e.removeAttribute('style')});
+  function extent(start,end,side){
+    if(end<.055||start>1)return null;
+    start=Math.max(.055,start);
+    end=Math.min(1,end);
+    function at(y){
+      var pos=y*20, row=Math.min(19,Math.floor(pos)), t=pos-row;
+      return silhouette[row][side]+(silhouette[row+1][side]-silhouette[row][side])*t;
+    }
+    var edge=side?Math.max:Math.min;
+    var x=edge(at(start),at(end));
+    for(var i=Math.ceil(start*20);i<=end*20;i++)x=edge(x,silhouette[i][side]);
+    return x;
   }
-  function place(e,l,t,w,s){
-    var st=e.style;st.left=px(l);st.top=px(t);
-    if(w!=null)st.width=px(w);
-    if(s!=null){st.transform=s!==1?'scale('+s.toFixed(4)+')':'';st.transformOrigin='0 0'}
+
+  function textLines(element){
+    var range=document.createRange(), walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT), lines=[], text;
+    while((text=walker.nextNode())){
+      if(!text.data.trim())continue;
+      range.selectNodeContents(text);
+      Array.prototype.push.apply(lines,range.getClientRects());
+    }
+    return lines;
   }
 
-  function fit(){
-    fitInner();
+  function setPixels(name,value){frame.style.setProperty(name,Math.round(value)+'px');}
+  function clearLayout(){
+    ['--hero-mark-top','--hero-mark-width','--hero-portrait-height','--hero-portrait-x'].forEach(function(prop){
+      frame.style.removeProperty(prop);
+    });
+  }
+
+  function compose(){
+    clearLayout();
+    if(stacked.matches)return;
+
+    var portraitHeight=pt.offsetHeight, box=art.getBoundingClientRect();
+    if(!portraitHeight||!box.width)return;
+    var tablet=side.matches, text=textLines(copy), rec=stats.getBoundingClientRect();
+    if(tablet)text.push(rec);
+    var gutter=Math.max(11,box.width*.010), center=box.width*(tablet ? .77 : .50);
+    var artFloor=box.bottom, fit;
+
+    for(var scale=1;scale>=.69;scale-=.035){
+      var height=portraitHeight*scale, width=height*aspect, x=box.left+center-width/2, y=artFloor-height;
+      var leftGap=Infinity;
+      text.forEach(function(line){
+        var edge=extent((line.top-y)/height,(line.bottom-y)/height,0);
+        if(edge!==null)leftGap=Math.min(leftGap,x+edge*width-line.right);
+      });
+      if(!isFinite(leftGap))leftGap=x+width*.28-copy.getBoundingClientRect().right;
+      var low=Math.max(-box.width*.085,gutter-leftGap);
+      var high, target;
+      if(tablet){
+        var faceRight=x+extent(.055,.60,1)*width;
+        high=Math.min(box.width*.10,innerWidth-gutter-faceRight);
+        target=0;
+      }else{
+        var right=extent((rec.top-y)/height,(rec.bottom-y)/height,1);
+        var rightGap=rec.left-(x+(right===null ? .95 : right)*width);
+        high=Math.min(box.width*.16,rightGap-gutter);
+        target=(rightGap-leftGap)/2;
+      }
+      fit={height:height,x:center+Math.min(high,Math.max(low,target))};
+      if(low<=high)break;
+    }
+
+    setPixels('--hero-portrait-height',fit.height);
+    setPixels('--hero-portrait-x',fit.x);
+    var copyTop=copy.getBoundingClientRect().top;
+    var ceiling=Math.max(24,Math.min(copyTop,rec.top)-box.top-gutter);
+    var markWidth=Math.min(box.width,ceiling/markRatio);
+    var markHeight=markWidth*markRatio;
+    var hairTop=artFloor-fit.height*.945;
+    var top=tablet?Math.min(box.height*.24,ceiling-markHeight,Math.max(0,hairTop-box.top-markHeight*.83)):0;
+    setPixels('--hero-mark-width',markWidth);
+    setPixels('--hero-mark-top',top);
+  }
+
+  function sync(){
+    pending=0;
+    compose();
+    hero.style.setProperty('--hero-height',hero.offsetHeight+'px');
     if(window.vmLive&&window.vmLive.relayout)window.vmLive.relayout();
   }
-  function fitInner(){
-    reset();
-    /* старые стили из кеша: ничего не трогаем, работает CSS-вёрстка */
-    if(getComputedStyle(root).getPropertyValue('--hero-fit').trim()!=='1')return;
-    var W=inn.clientWidth,H=probe.getBoundingClientRect().height||innerHeight;
-    var m=parseFloat(getComputedStyle(root).getPropertyValue('--m'))||56;
-    root.classList.toggle('hero-compact',mqP.matches&&W<=360);
-    var hh=hdr?hdr.offsetHeight:76;
-    var cr=copy.getBoundingClientRect(),sr=stats.getBoundingClientRect();
-    var Cw=cr.width,Ch=cr.height,Sw=sr.width,Sh=sr.height;
-    /* фактические рамки строк заголовка, абзаца относительно колонки (без пустоты справа) */
-    var boxes=[];copy.querySelectorAll('.ln,.sub').forEach(function(e){
-      var r=e.getBoundingClientRect(),right=r.right;
-      if(!e.classList.contains('btn')){var rg=document.createRange();rg.selectNodeContents(e);right=rg.getBoundingClientRect().right}
-      boxes.push({t:r.top-cr.top,b:r.bottom-cr.top,r:right-cr.left})});
-    var phone=mqP.matches,desk=!mqT.matches;
-    var wmFull=W-2*m,heroH,pw,ph,col;
-
-    if(desk){
-      /* На широком экране портрет между текстом и цифрами. */
-      col=Math.max(Ch,Sh);
-      var room=H-hh-6-m,maxWordmark=Math.min(wmFull,1440);
-      var wmW=Math.max(maxWordmark*.74,Math.min(maxWordmark,(room-col)/WM));
-      var wmH=wmW*WM;
-      var s=Math.max(.9,Math.min(1,(room-wmH)/col));
-      heroH=Math.max(H,hh+wmH+6+col*s+m);
-      var wmL=(W-wmW)/2;
-      var cx=wmL+.579*wmW;
-      ph=Math.min(W*PT,heroH-(hh+.12*wmH));pw=ph/PT;
-      var cTop=heroH-m-Ch*s,sTop=heroH-m-Sh*s,sLeft=W-m-Sw*s,cx0=cx;
-      var lefts=boxes.map(function(bx){return {t:cTop+bx.t*s,b:cTop+bx.b*s,r:m+bx.r*s}});
-      for(var it=0;it<60;it++){
-        var top=heroH-ph,lo=pw/2,hi=W-pw/2;
-        for(var k=1;k<32;k++){
-          var y0=top+k*ph/32,y1=y0+ph/32;
-          lefts.forEach(function(bx){if(bx.b>y0&&bx.t<y1)lo=Math.max(lo,bx.r+20-(SL[k]-.5)*pw)});
-          if(sTop<y1)hi=Math.min(hi,sLeft-20-(SR[k]-.5)*pw);
-        }
-        if(lo<=hi){cx=Math.max(lo,Math.min(cx0,hi));break}
-        ph*=.97;pw=ph/PT;
-      }
-      place(wm,wmL,hh,wmW);
-      place(pt,cx-pw/2,heroH-ph,pw);pt.style.height=px(ph);
-      place(copy,m,cTop,Cw,s);
-      place(stats,sLeft,sTop,Sw,s);
-    }else if(!phone){
-      /* Две колонки: размер портрета задаёт правая колонка, независимо от длины текста. */
-      var textGap=H<600?16:24,brandBottom=hh+wmFull*WM;
-      col=Ch+textGap+Sh;
-      pw=Math.min(W*.66,680,Math.max(W*.47,(H-brandBottom+20)/PT));ph=pw*PT;
-      heroH=Math.max(H,brandBottom+16+col+m);
-      var portraitLeft=Math.max(m+Math.max(Cw,Sw)+12,W-m*.4-pw);
-      place(wm,m,hh,wmFull);
-      place(pt,portraitLeft,heroH-ph,pw);pt.style.height=px(ph);
-      place(copy,m,heroH-m-col,Cw);
-      place(stats,m,heroH-m-Sh,Sw);
-    }else{
-      /* Телефоны: крупный портрет перед текстом. */
-      var wmTop=hh+4;
-      var ptTop=wmTop+.04*wmFull*WM,g1=12,statsGap=root.classList.contains('hero-compact')?12:20;
-      col=Ch+statsGap+Sh;
-      pw=Math.min(W*.9,530);ph=pw*PT;
-      var copyTop=ptTop+ph+g1;
-      var minimum=parseFloat(root.style.getPropertyValue('--vm-hero-min'))||H;
-      heroH=Math.max(minimum,copyTop+col+m);
-      place(wm,m,wmTop,wmFull);
-      place(pt,(W-pw)/2,ptTop,pw);pt.style.height=px(ph);
-      place(stats,m,copyTop+Ch+statsGap,W-2*m);
-      place(copy,m,copyTop,W-2*m);
-    }
-    hero.style.setProperty('--hero-height',px(heroH));
-    root.classList.add('vm-fit');
+  function queue(){if(!pending)pending=requestAnimationFrame(sync);}
+  sync();
+  document.documentElement.classList.add('vm-fit');
+  if(window.ResizeObserver){
+    var observer=new ResizeObserver(queue);
+    [hero,copy,stats].forEach(function(element){observer.observe(element);});
   }
-
-  var raf=0,lastW=0,lastH=0;
-  function schedule(){
-    var W=inn.clientWidth,H=probe.getBoundingClientRect().height;
-    if(W===lastW&&H===lastH)return;
-    lastW=W;lastH=H;cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);
-  }
-  function force(){lastW=lastH=0;schedule()}
-  addEventListener('vmviewport',schedule);
-  addEventListener('load',force);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(force);
-  fit();lastW=inn.clientWidth;lastH=probe.getBoundingClientRect().height;
+  addEventListener('vmviewport',queue);
+  addEventListener('resize',queue,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(queue);
 })();
 
 }catch(e){window.console&&console.error("scripts/hero-fit.js",e)}
@@ -679,7 +684,8 @@ try{
   function cover(){
     tick=0;
     var top=sec.getBoundingClientRect().top,vh=window.vmVH||innerHeight||1;
-    var p=Math.max(0,Math.min(1,1-top/vh));
+    var visibleHero=hero?Math.min(vh,hero.offsetHeight):vh;
+    var p=Math.max(0,Math.min(1,1-top/Math.max(1,visibleHero)));
     p=Math.round(p*100)/100;
     if(p!==cov){cov=p;(hero||root).style.setProperty('--cover',p)}
     var h=top<=0;
@@ -791,19 +797,16 @@ try{
     var v=document.createElement('video');
     v.src=card.getAttribute('data-src');
     v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
-    v.poster=card.getAttribute('data-poster')||'';
+    v.addEventListener('loadeddata',function(){v.classList.add('has-frame')},{once:true});
+    v.addEventListener('error',function(){
+      v.remove();card.classList.remove('is-on');btn.focus({preventScroll:true});
+    },{once:true});
     card.appendChild(v);card.classList.add('is-on');
     var p=v.play();if(p&&p.catch)p.catch(function(){});
     v.focus({preventScroll:true});
   }
   if(btn)btn.addEventListener('click',play);
   card.addEventListener('click',function(e){if(e.target===card)play()});
-
-  /* ---------- обложка (фон карточки) подгружается, когда блок подъезжает к экрану ---------- */
-  if('IntersectionObserver' in window){
-    var bgIO=new IntersectionObserver(function(es){if(es[0].isIntersecting){card.classList.add('bg');bgIO.disconnect()}},{rootMargin:'100% 0px'});
-    bgIO.observe(card);
-  }else card.classList.add('bg');
 
   /* ---------- рост обложки ---------- */
   var frame=card.parentNode;
@@ -829,30 +832,8 @@ try{
 try{
 /* Блок 4. Боль + мысль Валентина
    Вау-момент: карточки чуть приподняты (.is-sk), когда альбом заметно вошёл в экран,
-   маркер проводит по фразе мамы и фото по очереди «прижимаются» к булавке (.is-on). Фото сразу цветные, без набросков. Задержки и переходы в 04-pain.css.
+   маркер проводит по фразе Мамы и фото по очереди «прижимаются» к булавке (.is-on). Фото сразу цветные, без набросков. Задержки и переходы в 04-pain.css.
    Без JS и при prefers-reduced-motion сразу финальное состояние. */
-/* Подписи на полароидах никогда не выходят за карточку: если строка шире белого поля (видимая карточка внутри PNG минус поля по 6%),
-   кегль уменьшается ровно настолько, чтобы влезть. Пересчёт при смене ширины и когда догрузился рукописный шрифт */
-(function(){
-  'use strict';
-  var caps=[].slice.call(document.querySelectorAll('#pain .pin figcaption'));
-  if(!caps.length)return;
-  function fit(){
-    caps.forEach(function(c){
-      c.style.fontSize='';
-      /* доля ширины картинки, которую занимает сама карточка (по краям поля с вшитой тенью): mom, pc, me */
-      var pin=c.parentNode,k=pin.classList.contains('pin-1')?.668:pin.classList.contains('pin-2')?.643:.619,avail=pin.offsetWidth*k*.88;
-      var rg=document.createRange();rg.selectNodeContents(c);
-      var w=rg.getBoundingClientRect().width; /* у повёрнутой карточки рамка чуть шире текста: запас в нашу пользу */
-      if(w>avail&&w>0){var fs=parseFloat(getComputedStyle(c).fontSize);c.style.fontSize=(fs*avail/w).toFixed(2)+'px'}
-    });
-  }
-  fit();
-  if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(fit);if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fit)}
-  if(window.ResizeObserver){var b=document.querySelector('#pain .board');if(b)new ResizeObserver(fit).observe(b)}
-  else addEventListener('resize',fit);
-})();
-
 (function(){
   'use strict';
   var sec=document.getElementById('pain');
@@ -863,21 +844,16 @@ try{
   var r=story.getBoundingClientRect();
   if(r.top<innerHeight*.75&&r.bottom>0)return;
   sec.classList.add('is-sk');
-  /* наброски подгружаем заранее, когда до альбома остаётся пара экранов */
+  /* Фото подгружаются, когда альбом приближается к экрану. */
   var pre=new IntersectionObserver(function(es){
-    if(es[0].isIntersecting){[].forEach.call(sec.querySelectorAll('.pin img'),function(i){i.loading='eager'});pre.disconnect()}
+    if(es[0].isIntersecting){[].forEach.call(sec.querySelectorAll('.story-pin img'),function(i){i.loading='eager'});pre.disconnect()}
   },{rootMargin:'1600px 0px'});
   pre.observe(story);
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){
       if(!e.isIntersecting)return;
       io.disconnect();
-      /* ждём наброски (они lazy), но не дольше секунды */
-      var sk=[].filter.call(sec.querySelectorAll('.pin-sk'),function(i){return !i.complete}),left=sk.length,done=false;
-      function go(){if(!done){done=true;sec.classList.add('is-on')}}
-      if(!left)return go();
-      sk.forEach(function(i){i.addEventListener('load',function(){if(!--left)go()});i.addEventListener('error',go)});
-      setTimeout(go,1000);
+      sec.classList.add('is-on');
     });
   },{threshold:.35});
   io.observe(story);
@@ -983,44 +959,59 @@ try{
     return best.g;
   }
 
-  var bw=0,bh=0;
+  var plate=knob.parentNode,bw=0,bh=0;
   function size(){
-    var box=knob.parentNode;
-    bw=box.getBoundingClientRect().width;bh=box.clientHeight;
+    bw=plate.getBoundingClientRect().width;bh=plate.clientHeight;
     knob.style.width=Math.min(84,bw*.084)+'px';
   }
   var lastS=-1;
   function place(g){
+    sec.classList.toggle('is-moving',g>.025);
     var st=state(g);if(!bw)size();
     knob.style.transform='translate3d('+(st.x/W*bw).toFixed(2)+'px,'+(st.y/H*bh).toFixed(2)+'px,0) translate(-50%,-50%)';
     if(Math.abs(st.s-lastS)>.25){lastS=st.s;var o=(TOTAL-st.s).toFixed(1);lines.forEach(function(l){l.style.strokeDashoffset=o})}
     mark(g);
   }
-  var shown=-1;
+  var shown=-1,previousGear=0;
   function mark(g){
-    var reached=Math.min(4,Math.floor(g+.12));
+    g=Math.max(0,Math.min(4,g));
+    var reached=shown;
+    if(shown<0)reached=Math.round(g);
+    else if(g>previousGear)reached=Math.max(shown,Math.floor(g+.12));
+    else if(g<previousGear)reached=Math.min(shown,Math.ceil(g-.12));
+    previousGear=g;
     if(reached===shown)return;shown=reached;
     items.forEach(function(it,i){it.classList.toggle('on',i<=reached);it.classList.toggle('cur',i===reached)});
   }
 
   /* скролл задаёт цель: у каждой передачи пауза (DWELL), между ними равномерный переход */
-  var DWELL=.34,pin=false,hb=0,narrow=matchMedia('(max-width:760px)');
+  var DWELL=.34,pin=false,hb=0,narrow=matchMedia('(max-width:900px)');
+  var caption=sec.querySelector('.gb-unit');
   function layout(){
     hb=header?header.offsetHeight:0;
-    sec.classList.add('pin');
-    pin=(narrow.matches||board.offsetWidth>=600)&&board.offsetHeight<=stage.offsetHeight;
+    sec.classList.toggle('pin',!narrow.matches);
+    pin=!narrow.matches&&board.offsetWidth>=470&&board.offsetHeight+caption.offsetHeight+10<=stage.offsetHeight;
     sec.classList.toggle('pin',pin);
   }
   layout();
   function target(){
-    var r=run.getBoundingClientRect(),available=(window.vmVH||innerHeight)-hb;
-    var progress=pin?(hb-r.top)/Math.max(1,r.height-available):(hb+available*.85-r.top)/(r.height+available*.7);
+    var progress;
+    if(narrow.matches){
+      // На телефоне закреплена только кулиса. Последняя передача включается,
+      // пока последняя сумма ещё видна под ней. Высота окна здесь не нужна.
+      var first=items[0],last=items[items.length-1];
+      var range=Math.max(1,last.offsetTop-first.offsetTop);
+      progress=(hb-board.getBoundingClientRect().top)/range;
+    }else{
+      var r=run.getBoundingClientRect(),available=(window.vmVH||innerHeight)-hb;
+      progress=pin?(hb-r.top)/Math.max(1,r.height-available):(hb+available*.68-r.top)/(r.height+available*.34);
+    }
     var p=Math.max(0,Math.min(1,progress)),u=p*4,i=Math.min(3,Math.floor(u)),f=u-i;
     if(p>=1)return 4;
     return i+Math.max(0,Math.min(1,(f-DWELL/2)/(1-DWELL)));
   }
   /* критически демпфированная пружина: плавный разгон и торможение без перерегулирования */
-  var g=target(),v=0,goal=g,raf=0,last=0,OMEGA=7.5,VMAX=0;
+  var g=target(),v=0,goal=g,raf=0,last=0,OMEGA=8.5,VMAX=0;
   function tick(now){
     var dt=Math.min(.05,(now-(last||now))/1000);last=now;
     var steps=Math.max(1,Math.ceil(dt/.008)),h=dt/steps;
@@ -1051,7 +1042,7 @@ try{
   addEventListener('wheel',unlock,{passive:true});addEventListener('touchstart',function(e){if(e.target!==knob)unlock()},{passive:true});
   addEventListener('keydown',unlock);
   function project(cx,cy){
-    var r=knob.parentNode.getBoundingClientRect();
+    var r=plate.getBoundingClientRect();
     return gAt((cx-r.left)/r.width*W,(cy-r.top)/r.height*H,g);
   }
   function scrollFor(gr){
@@ -1079,7 +1070,7 @@ try{
   });
   function release(e){
     if(!drag||(e&&e.pointerId!==pid))return;
-    drag=false;pid=null;sec.classList.remove('is-grab');OMEGA=7.5;VMAX=0;
+    drag=false;pid=null;sec.classList.remove('is-grab');OMEGA=8.5;VMAX=0;
     if(e&&e.type!=='pointerup')kick();
     else shift(Math.round(Math.max(0,Math.min(4,goal))));
   }
@@ -1094,25 +1085,25 @@ try{
   function resize(){layout();size();place(g);kick()}
   addEventListener('vmviewport',resize);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
-  if(window.ResizeObserver)new ResizeObserver(function(){size();place(g)}).observe(knob.parentNode);
+  if(window.ResizeObserver)new ResizeObserver(function(){size();place(g)}).observe(plate);
 })();
 
 }catch(e){window.console&&console.error("scripts/gears.js",e)}
 /* scripts/vacancies.js */
 try{
 /* Блок 7. Вакансии: круговой веер
-   Сцена закреплена (sticky). Прогресс скролла по .vc-run плавно (инерция + предел скорости) раскрывает веер:
+   Веер раскрывается при входе коллажа в окно:
    сначала проявляется центральная вакансия, потом из колоды за ней по кругу (по часовой, от верха)
-   разъезжаются остальные карточки с лёгким «доездом», на месте каждая встаёт в свой наклон. Дальше пауза.
+   разъезжаются остальные карточки с лёгким «доездом», на месте каждая встаёт в свой наклон.
    На десктопе доска мягко наклоняется за курсором (объём за счёт разных слоёв глубины карточек).
    При prefers-reduced-motion скрипт не запускается: веер раскрыт в разметке. */
 (function(){
   'use strict';
   var sec=document.getElementById('vacancies');
   if(!sec||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var run=sec.querySelector('.vc-run'),stage=sec.querySelector('.vc-stage'),board=sec.querySelector('.vc-board');
+  var stage=sec.querySelector('.vc-stage'),board=sec.querySelector('.vc-board');
   var cards=[].slice.call(sec.querySelectorAll('.vc-c'));
-  if(!run||!board)return;
+  if(!board)return;
   var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 
   function cl(v){return v<0?0:v>1?1:v}
@@ -1149,8 +1140,8 @@ try{
   }
 
   function target(){
-    var r=run.getBoundingClientRect(),vh=window.vmVH||innerHeight,a=vh*.85,len=a+r.height-vh;
-    return len>0?cl((a-r.top)/len/.8):1; /* веер раскрыт к 80% пути, дальше пауза */
+    var r=board.getBoundingClientRect(),vh=window.vmVH||innerHeight;
+    return cl((vh-r.top)/(vh*.45));
   }
 
   /* наклон за курсором */
@@ -1166,8 +1157,8 @@ try{
   var q=0,goal=0,raf=0,last=0;
   function tick(now){
     var dt=Math.min(64,now-(last||now));last=now;
-    var k=1-Math.pow(1-.09,dt/16.7),step=(goal-q)*k,vmax=.8*dt/1000;
-    q+=Math.max(-vmax,Math.min(vmax,step));
+    var k=1-Math.pow(1-.24,dt/16.7);
+    q+=(goal-q)*k;
     if(Math.abs(goal-q)<.0005)q=goal;
     var kt=1-Math.pow(1-.07,dt/16.7);
     tx+=(gy*-5-tx)*kt;ty+=(gx*7-ty)*kt;
@@ -1195,98 +1186,53 @@ try{
 }catch(e){window.console&&console.error("scripts/vacancies.js",e)}
 /* scripts/whales.js */
 try{
-/* Блок 8. Три кита: прожектор и один пункт под картинкой.
-   Если сцена влезает в окно, секция получает класс pin: сцена закреплена, прогресс скролла по .wh-run
-   по очереди переводит свет с кита на кита (с паузой на каждом), под картинкой меняется пункт.
-   Клик или тап по киту переводит свет к нему; пока посетитель сам выбрал кита, скролл его не перебивает,
-   пока заметно не уйдёт дальше. Если сцена не влезает, прогресс задаёт положение картинки в окне.
-   При prefers-reduced-motion скрипт не запускается: всё освещено, пункты списком. */
+/* Сцена остаётся на месте, пока прокрутка проходит вступление и три подписи. */
 (function(){
   'use strict';
-  var sec=document.getElementById('how');
-  if(!sec||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var img=sec.querySelector('.wh-img'),run=sec.querySelector('.wh-run'),items=[].slice.call(sec.querySelectorAll('.wh-it'));
-  var hits=[].slice.call(sec.querySelectorAll('.wh-hit button'));
-  if(!run||items.length!==3||hits.length!==items.length)return;
+  var section=document.getElementById('how');
+  if(!section||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var run=section.querySelector('.wh-run'), content=section.querySelector('.wh-in'),
+      picture=section.querySelector('.wh-pic'), image=section.querySelector('.wh-img'),
+      header=document.querySelector('.hdr');
+  var captions=[section.querySelector('.wh-sub')].concat([].slice.call(section.querySelectorAll('.wh-it')));
+  var centers=[48,15.5,48,80], active=0, pinned=false, frame=0, headerHeight=0;
 
-  var C=[15.5,48,80];            /* центры китов в % ширины картинки */
-  function cl(v,a,b){return v<a?a:v>b?b:v}
-  function sm(t){t=cl(t,0,1);return t*t*(3-2*t)}
-  function vh(){return window.vmVH||innerHeight}
-
-  var win=sec.querySelector('.wh-in'),pic=sec.querySelector('.wh-pic'),header=document.querySelector('.hdr');
-  var mobile=matchMedia('(max-width:720px)'),wide=matchMedia('(min-width:560px)');
-  var pin=false,hb=0;
+  function viewport(){return window.vmVH||innerHeight}
+  function update(){
+    frame=0;
+    if(!pinned)return;
+    var box=run.getBoundingClientRect();
+    var distance=Math.max(1,box.height-viewport()+headerHeight);
+    var progress=(headerHeight-box.top)/distance;
+    var index=progress<.31?0:progress<.55?1:progress<.78?2:3;
+    if(index===active)return;
+    active=index;
+    captions.forEach(function(caption,i){caption.classList.toggle('on',i===index)});
+    image.style.setProperty('--sx',centers[index]);
+    image.classList.toggle('is-lit',index>0);
+  }
+  function schedule(){if(pinned&&!frame)frame=requestAnimationFrame(update)}
   function layout(){
-    pic.style.removeProperty('--wh-width');
-    hb=header?header.offsetHeight:0;
-    var compact=mobile.matches||(wide.matches&&document.documentElement.classList.contains('vm-compact'));
-    var available=vh()-hb-(compact?24:64)-2;
-    var picture=pic.getBoundingClientRect(),maxWidth=(available-win.offsetHeight+picture.height)*1100/585;
-    pin=maxWidth>=picture.width*.55;
-    if(pin&&maxWidth<picture.width)pic.style.setProperty('--wh-width',Math.floor(maxWidth)+'px');
-    pin=pin&&win.offsetHeight<=available;
-    if(!pin)pic.style.removeProperty('--wh-width');
-    sec.classList.toggle('pin',pin);
-  }
-  function progress(){
-    var available=vh()-hb;
-    if(pin){
-      var r=run.getBoundingClientRect();
-      return cl((hb-r.top)/Math.max(1,r.height-available),0,1);
+    picture.style.removeProperty('--wh-width');
+    section.classList.add('js');
+    headerHeight=header?header.offsetHeight:0;
+    var compact=matchMedia('(max-width:720px), (max-height:680px)').matches;
+    var available=viewport()-headerHeight-(compact?20:52)-2;
+    var size=picture.getBoundingClientRect();
+    var width=(available-content.offsetHeight+size.height)*1100/585;
+    if(width>=Math.min(180,size.width)&&width<size.width){
+      picture.style.setProperty('--wh-width',Math.floor(width)+'px');
     }
-    var box=pic.getBoundingClientRect(),center=box.top+box.height/2;
-    return cl((hb+available*.86-center)/Math.max(1,available*.7),0,1);
+    pinned=content.offsetHeight<=available;
+    if(!pinned)picture.style.removeProperty('--wh-width');
+    section.classList.toggle('pin',pinned);
+    section.classList.toggle('js',pinned);
+    schedule();
   }
-  function scrollTarget(p){
-    var s=cl(p/.86,0,1)*2,i=Math.floor(s),f=s-i;
-    if(i>=2)return 2;
-    return i+sm((f-.5)/.5);
-  }
-
-  var q=0,goal=0,raf=0,last=0,act=-1,manual=false,anchor=0;
-  function draw(){
-    var i=Math.floor(q),f=q-i,x=i>=2?C[2]:C[i]+(C[i+1]-C[i])*f;
-    img.style.setProperty('--sx',x.toFixed(2));
-    var a=Math.round(q);
-    if(a!==act){
-      act=a;items.forEach(function(t,k){
-        t.classList.toggle('on',k===a);
-        hits[k].setAttribute('aria-pressed',k===a?'true':'false');
-      });
-    }
-  }
-  function tick(now){
-    var dt=Math.min(64,now-(last||now));last=now;
-    q+=(goal-q)*(1-Math.pow(1-.1,dt/16.7));
-    if(Math.abs(goal-q)<.002)q=goal;
-    draw();
-    raf=q===goal?(last=0,0):requestAnimationFrame(tick);
-  }
-  function go(v){if(v===goal)return;goal=v;if(!raf){last=0;raf=requestAnimationFrame(tick)}}
-  var scrollFrame=0,near=true;
-  function kick(){
-    scrollFrame=0;
-    var p=progress();
-    if(manual){if(Math.abs(p-anchor)<.16)return;manual=false}
-    go(scrollTarget(p));
-  }
-
-  hits.forEach(function(h,k){
-    h.addEventListener('click',function(){
-      manual=true;anchor=progress();go(k);
-    });
-  });
-
-  sec.classList.add('js');
-  layout();q=goal=scrollTarget(progress());draw();
-  function schedule(){if(near&&!scrollFrame)scrollFrame=requestAnimationFrame(kick)}
-  if(window.IntersectionObserver)new IntersectionObserver(function(entries){near=entries[0].isIntersecting;schedule()},{rootMargin:'120px'}).observe(sec);
+  layout();
   addEventListener('scroll',schedule,{passive:true});
-  function re(){layout();schedule()}
-  addEventListener('vmviewport',re);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(re);
-  addEventListener('load',re);
+  addEventListener('vmviewport',layout);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 })();
 
 }catch(e){window.console&&console.error("scripts/whales.js",e)}
@@ -1461,10 +1407,54 @@ try{
 })();
 
 }catch(e){window.console&&console.error("scripts/route.js",e)}
+/* scripts/route-lessons.js */
+try{
+/* Список уроков открывается поверх маршрута и не меняет размеры трассы. */
+(function(){
+  'use strict';
+  var route=document.getElementById('route');
+  if(!route)return;
+  var dialog=route.querySelector('.rt-dialog');
+  if(!dialog||typeof dialog.showModal!=='function')return;
+
+  var title=dialog.querySelector('h3'), label=dialog.querySelector('.rt-dialog-label'),
+      body=dialog.querySelector('.rt-dialog-body'), trigger, scrollTop, outsideStart;
+
+  route.querySelector('.rt-tip').hidden=false;
+  route.querySelectorAll('.rt-module').forEach(function(button){button.disabled=false;});
+
+  route.addEventListener('click',function(event){
+    var button=event.target.closest('.rt-module');
+    if(!button||dialog.open)return;
+    var number=button.dataset.lessons, lessons=document.getElementById('rt-lessons-'+number);
+    if(!lessons)return;
+
+    trigger=button;
+    scrollTop=window.scrollY;
+    label.textContent='Модуль '+number;
+    title.textContent=button.querySelector('b').textContent;
+    body.replaceChildren(lessons.content.cloneNode(true));
+    dialog.showModal();
+    body.scrollTop=0;
+  });
+
+  dialog.addEventListener('pointerdown',function(event){outsideStart=event.target===dialog;});
+  dialog.addEventListener('click',function(event){
+    if(outsideStart&&event.target===dialog)dialog.close();
+    outsideStart=false;
+  });
+  dialog.addEventListener('close',function(){
+    if(!trigger)return;
+    trigger.focus({preventScroll:true});
+    if(window.scrollY!==scrollTop)window.scrollTo({top:scrollTop,behavior:'instant'});
+    trigger=null;
+  });
+})();
+
+}catch(e){window.console&&console.error("scripts/route-lessons.js",e)}
 /* scripts/results.js */
 try{
-/* Блок 11. Перчатки «ложатся» на край плашки, пункты проявляются по очереди, когда блок входит в экран.
-   Без IntersectionObserver или при prefers-reduced-motion всё видно сразу. */
+/* Карточки результатов появляются при входе секции в экран. */
 (function(){
   'use strict';
   var sec=document.querySelector('.rc');if(!sec||!('IntersectionObserver' in window))return;
@@ -1485,9 +1475,7 @@ try{
 }catch(e){window.console&&console.error("scripts/results.js",e)}
 /* scripts/mentor.js */
 try{
-/* Блок 12. «Трасса с табло»: когда трасса доезжает до экрана, Артём едет от старта к своей отметке,
-   за ним прорисовывается сплошная линия, затем поднимается табло и цифры зажигаются по очереди.
-   Без IntersectionObserver, при prefers-reduced-motion или если блок уже выше экрана всё стоит на месте. */
+/* Маркер команды едет от старта, когда шкала появляется в окне. */
 (function(){
   'use strict';
   var sec=document.querySelector('.mn');if(!sec||!('IntersectionObserver' in window))return;
@@ -1696,42 +1684,26 @@ try{
 }catch(e){window.console&&console.error("scripts/formats.js",e)}
 /* scripts/fears.js */
 try{
-/* Блок 17. Страхи: карточки-перевёртыши.
-   На компьютере карточка переворачивается только наведением и возвращается, как только курсор ушёл (клик не залипает).
-   На телефоне переворот по тапу (aria-pressed). Когда блок доезжает до экрана, карточки въезжают по очереди,
-   вторая на мгновение переворачивается и сама возвращается, чтобы было видно, что их можно крутить.
-   При reduced-motion без въезда и автопереворота. */
+/* Карточка переворачивается по нажатию. На компьютере работает и наведение. */
 (function(){
   'use strict';
   var sec=document.getElementById('fears');if(!sec)return;
-  var cards=[].slice.call(sec.querySelectorAll('.fr-c'));
-  var fine=matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var demo=null;
-  function stopDemo(){if(demo){clearTimeout(demo);demo=null}cards.forEach(function(c){if(fine)c.setAttribute('aria-pressed','false')})}
-  cards.forEach(function(c){
-    c.addEventListener('click',function(){
-      if(fine)return; // на компьютере работает наведение
-      c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')==='true'?'false':'true');
+  var fine=matchMedia('(hover: hover) and (pointer: fine)');
+  sec.querySelectorAll('.fr-c').forEach(function(card){
+    card.addEventListener('click',function(){
+      card.setAttribute('aria-pressed',card.getAttribute('aria-pressed')==='true'?'false':'true');
     });
-    if(fine){
-      c.addEventListener('pointerenter',stopDemo);
-      c.addEventListener('pointerleave',function(){c.setAttribute('aria-pressed','false');c.blur()});
-    }
+    card.addEventListener('pointerleave',function(event){
+      if(fine.matches&&event.pointerType==='mouse')card.setAttribute('aria-pressed','false');
+    });
   });
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
   sec.classList.add('is-pre');
-  var io=new IntersectionObserver(function(es){
-    if(!es[0].isIntersecting)return;
+  var io=new IntersectionObserver(function(entries){
+    if(!entries[0].isIntersecting)return;
     io.disconnect();
     sec.classList.remove('is-pre');
-    /* 20.11: на телефоне подсказкой переворачивается первая карточка «Рынок забит», на компьютере вторая */
-    var c=cards[fine?1:0];if(!c)return;
-    demo=setTimeout(function(){
-      if(sec.querySelector('.fr-c[aria-pressed="true"]')||c.matches(':hover'))return;
-      c.setAttribute('aria-pressed','true');
-      demo=setTimeout(function(){if(!c.matches(':hover'))c.setAttribute('aria-pressed','false');demo=null},1900);
-    },1100);
-  },{rootMargin:'0px 0px -30% 0px'});
+  },{rootMargin:'0px 0px -24% 0px'});
   io.observe(sec.querySelector('.fr-g'));
 })();
 

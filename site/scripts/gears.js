@@ -59,44 +59,59 @@
     return best.g;
   }
 
-  var bw=0,bh=0;
+  var plate=knob.parentNode,bw=0,bh=0;
   function size(){
-    var box=knob.parentNode;
-    bw=box.getBoundingClientRect().width;bh=box.clientHeight;
+    bw=plate.getBoundingClientRect().width;bh=plate.clientHeight;
     knob.style.width=Math.min(84,bw*.084)+'px';
   }
   var lastS=-1;
   function place(g){
+    sec.classList.toggle('is-moving',g>.025);
     var st=state(g);if(!bw)size();
     knob.style.transform='translate3d('+(st.x/W*bw).toFixed(2)+'px,'+(st.y/H*bh).toFixed(2)+'px,0) translate(-50%,-50%)';
     if(Math.abs(st.s-lastS)>.25){lastS=st.s;var o=(TOTAL-st.s).toFixed(1);lines.forEach(function(l){l.style.strokeDashoffset=o})}
     mark(g);
   }
-  var shown=-1;
+  var shown=-1,previousGear=0;
   function mark(g){
-    var reached=Math.min(4,Math.floor(g+.12));
+    g=Math.max(0,Math.min(4,g));
+    var reached=shown;
+    if(shown<0)reached=Math.round(g);
+    else if(g>previousGear)reached=Math.max(shown,Math.floor(g+.12));
+    else if(g<previousGear)reached=Math.min(shown,Math.ceil(g-.12));
+    previousGear=g;
     if(reached===shown)return;shown=reached;
     items.forEach(function(it,i){it.classList.toggle('on',i<=reached);it.classList.toggle('cur',i===reached)});
   }
 
   /* скролл задаёт цель: у каждой передачи пауза (DWELL), между ними равномерный переход */
-  var DWELL=.34,pin=false,hb=0,narrow=matchMedia('(max-width:760px)');
+  var DWELL=.34,pin=false,hb=0,narrow=matchMedia('(max-width:900px)');
+  var caption=sec.querySelector('.gb-unit');
   function layout(){
     hb=header?header.offsetHeight:0;
-    sec.classList.add('pin');
-    pin=(narrow.matches||board.offsetWidth>=600)&&board.offsetHeight<=stage.offsetHeight;
+    sec.classList.toggle('pin',!narrow.matches);
+    pin=!narrow.matches&&board.offsetWidth>=470&&board.offsetHeight+caption.offsetHeight+10<=stage.offsetHeight;
     sec.classList.toggle('pin',pin);
   }
   layout();
   function target(){
-    var r=run.getBoundingClientRect(),available=(window.vmVH||innerHeight)-hb;
-    var progress=pin?(hb-r.top)/Math.max(1,r.height-available):(hb+available*.85-r.top)/(r.height+available*.7);
+    var progress;
+    if(narrow.matches){
+      // На телефоне закреплена только кулиса. Последняя передача включается,
+      // пока последняя сумма ещё видна под ней. Высота окна здесь не нужна.
+      var first=items[0],last=items[items.length-1];
+      var range=Math.max(1,last.offsetTop-first.offsetTop);
+      progress=(hb-board.getBoundingClientRect().top)/range;
+    }else{
+      var r=run.getBoundingClientRect(),available=(window.vmVH||innerHeight)-hb;
+      progress=pin?(hb-r.top)/Math.max(1,r.height-available):(hb+available*.68-r.top)/(r.height+available*.34);
+    }
     var p=Math.max(0,Math.min(1,progress)),u=p*4,i=Math.min(3,Math.floor(u)),f=u-i;
     if(p>=1)return 4;
     return i+Math.max(0,Math.min(1,(f-DWELL/2)/(1-DWELL)));
   }
   /* критически демпфированная пружина: плавный разгон и торможение без перерегулирования */
-  var g=target(),v=0,goal=g,raf=0,last=0,OMEGA=7.5,VMAX=0;
+  var g=target(),v=0,goal=g,raf=0,last=0,OMEGA=8.5,VMAX=0;
   function tick(now){
     var dt=Math.min(.05,(now-(last||now))/1000);last=now;
     var steps=Math.max(1,Math.ceil(dt/.008)),h=dt/steps;
@@ -127,7 +142,7 @@
   addEventListener('wheel',unlock,{passive:true});addEventListener('touchstart',function(e){if(e.target!==knob)unlock()},{passive:true});
   addEventListener('keydown',unlock);
   function project(cx,cy){
-    var r=knob.parentNode.getBoundingClientRect();
+    var r=plate.getBoundingClientRect();
     return gAt((cx-r.left)/r.width*W,(cy-r.top)/r.height*H,g);
   }
   function scrollFor(gr){
@@ -155,7 +170,7 @@
   });
   function release(e){
     if(!drag||(e&&e.pointerId!==pid))return;
-    drag=false;pid=null;sec.classList.remove('is-grab');OMEGA=7.5;VMAX=0;
+    drag=false;pid=null;sec.classList.remove('is-grab');OMEGA=8.5;VMAX=0;
     if(e&&e.type!=='pointerup')kick();
     else shift(Math.round(Math.max(0,Math.min(4,goal))));
   }
@@ -170,5 +185,5 @@
   function resize(){layout();size();place(g);kick()}
   addEventListener('vmviewport',resize);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
-  if(window.ResizeObserver)new ResizeObserver(function(){size();place(g)}).observe(knob.parentNode);
+  if(window.ResizeObserver)new ResizeObserver(function(){size();place(g)}).observe(plate);
 })();

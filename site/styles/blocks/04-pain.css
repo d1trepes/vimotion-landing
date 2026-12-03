@@ -1,5 +1,5 @@
 /* Блок 4. Боль + мысль Валентина
-   Цитаты учеников в ряд, ниже альбом из трёх карточек на булавках (рамки из ChatGPT, фото вклеены в окно)
+   Цитаты учеников в ряд, ниже альбом из четырёх карточек на булавках (рамки из ChatGPT, фото вклеены в окно)
    и письмо Валентина. Выделена только фраза мамы.
    Вау-момент: маркер проводит по фразе мамы, фото (сразу цветные) по очереди чуть «прижимаются» к булавке (классы ставит pain.js).
    Без JS и при prefers-reduced-motion сразу финальное состояние. */
@@ -9,7 +9,7 @@
 @font-face{font-family:"Caveat";src:url(../../fonts/caveat-600-lat.woff2) format("woff2");font-weight:600;font-display:swap;
   unicode-range:U+0000-00FF,U+2000-206F}
 
-.pain{padding:112px var(--m) 136px}
+.pain{padding:clamp(64px,9vh,100px) var(--m) clamp(56px,8vh,82px)}
 /* полароиды с вшитой тенью шире своих мест (поля под тень): обрезаем по краю блока, иначе в iOS и Telegram
    страница становится шире экрана и ездит вправо-влево */
 .pain{overflow:hidden}
@@ -23,65 +23,83 @@
 .pain-q li::before{counter-increment:q;content:"0" counter(q);display:block;margin-bottom:18px;font:900 22px/1 var(--cond);color:var(--red)}
 
 /* альбом слева, письмо справа */
-.story{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:center;max-width:1328px;margin:120px auto 0}
+.story{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:center;max-width:1328px;margin:84px auto 0}
 
-.board{position:relative;width:100%;max-width:760px;aspect-ratio:760/830;container-type:inline-size}
-.pin{position:absolute;margin:0;transform:rotate(var(--r))}
-/* тень вшита в сами картинки (img/story/*-sh-*.webp, поля по 100 px под тень): CSS drop-shadow на анимированной карточке
-   iOS и Telegram обрезали по краю слоя, снизу появлялась линия. Позиции ниже пересчитаны под картинки с полями */
-.pin img{display:block;width:100%;height:auto}
-.pin figcaption{position:absolute;left:0;right:0;top:var(--cy);transform:translateY(-50%);text-align:center;white-space:nowrap;
-  font:600 var(--fs) / 1 cursive;color:#2a2622}
-/* рукописный шрифт включается после загрузки первого экрана (класс cav ставит perf.js), чтобы не тормозить старт */
-.cav .pin figcaption{font-family:"Caveat",cursive}
-.pin-1{left:-5.208%;top:9.691%;width:60.417%;--r:-3deg;--cy:80.857%;--fs:3.68cqw}
-.pin-2{left:31.563%;top:-5.895%;width:74.675%;--r:2deg;--cy:77.391%;--fs:3.68cqw}
-.pin-3{left:37.104%;top:39.201%;width:68.392%;--r:-1.5deg;--cy:78.138%;--fs:3.29cqw;z-index:2}
-
+.board{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.story-pin{position:relative;min-width:0;align-self:center;transform:rotate(var(--r))}
+.story-pin>img{width:100%;height:auto}
+.story-pin-1,.story-pin-4{--r:-2.5deg}
+.story-pin-2,.story-pin-3{--r:2deg}
+.story-pin-1,.story-pin-2{margin-inline:-19%;--caption-y:77.5%}
+.story-pin-2{--caption-y:78.2%}
+.story-pin-new{margin-top:-6%;--caption-y:83%}
+.story-pin-window{position:absolute;inset:12.25% 14.15% 23% 12.15%;overflow:hidden}
+.story-pin-window img{width:100%;height:100%;object-fit:cover;object-position:center 46%}
+.story-pin figcaption{position:absolute;left:15%;right:15%;top:var(--caption-y);transform:translateY(-42%);
+  text-align:center;font:600 clamp(12px,1.42vw,21px)/1.04 "Caveat",cursive;color:#2a2622}
+.story-pin-1 figcaption,.story-pin-2 figcaption{left:21%;right:21%}
 .letter-t{font:600 36px/1.24 var(--display);letter-spacing:-.015em;color:var(--ink);max-width:620px}
 .mk{background:linear-gradient(var(--red),var(--red)) no-repeat 0 0/100% 100%;color:var(--on-red);padding:0 .1em;
   -webkit-box-decoration-break:clone;box-decoration-break:clone}
 .letter-s{margin-top:30px;font:600 15px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 /* анимация: исходное состояние ставит pain.js (.is-sk), запуск при появлении (.is-on) */
-.pain.is-sk .pin{translate:0 -10px}
+.pain.is-sk .story-pin{translate:0 -10px}
 .pain.is-sk .mk{background-size:0 100%;color:var(--ink)}
-.pain.is-sk .pin{transition:translate .9s var(--ease)}
+.pain.is-sk .story-pin{transition:translate .9s var(--ease)}
 .pain.is-sk .mk{transition:background-size .9s var(--ease) .2s,color .35s ease .45s}
-.pain.is-on .pin{translate:0 0}
+.pain.is-on .story-pin{translate:0 0}
 .pain.is-on .mk{background-size:100% 100%;color:var(--on-red)}
-.pain.is-sk .pin-1{transition-delay:1s}
-.pain.is-sk .pin-2{transition-delay:1.7s}
-.pain.is-sk .pin-3{transition-delay:2.4s}
+.pain.is-sk .story-pin-1{transition-delay:1s}
+.pain.is-sk .story-pin-2{transition-delay:1.7s}
+.pain.is-sk .story-pin-3{transition-delay:1.9s}
+.pain.is-sk .story-pin-4{transition-delay:2.3s}
 
 @media (max-width:1180px){
-  .pain{padding:96px var(--m) 112px}
   .pain-q{margin-top:56px}
   .pain-q li{font-size:22px;padding-right:22px}
   .pain-q li+li{padding-left:22px}
-  .story{gap:48px;margin-top:96px}
+  .story{gap:48px;margin-top:76px}
   .letter-t{font-size:28px}
 }
 @media (max-width:900px){
   .pain-q{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pain-q li,.pain-q li+li{padding:26px 22px 26px 0;border-left:0;border-bottom:1px solid var(--line)}
+  .pain-q li,.pain-q li+li{padding:26px 22px 26px 0;border-left:0}
   .pain-q li:nth-child(even){padding-left:22px;border-left:1px solid var(--line)}
+  .pain-q li:nth-child(-n+2){border-bottom:1px solid var(--line)}
   .story{grid-template-columns:1fr;gap:40px;margin-top:72px}
   .board{max-width:620px;margin:0 auto}
   .letter{max-width:620px;margin:0 auto}
 }
 @media (max-width:720px){
-  .pain{padding:72px var(--m) 88px}
+  .pain{padding:60px var(--m) 62px}
   .pain-q{grid-template-columns:1fr;margin-top:36px}
-  .pain-q li,.pain-q li+li,.pain-q li:nth-child(even){padding:22px 0 20px;border-left:0;font-size:20px}
+  .pain-q li,.pain-q li+li,.pain-q li:nth-child(even){padding:22px 0 20px;border-left:0;border-bottom:0;font-size:20px}
+  .pain-q li:nth-child(-n+2){border-bottom:0}
+  .pain-q li+li{border-top:1px solid var(--line)}
   .pain-q li::before{font-size:20px;margin-bottom:12px}
-  .story{margin-top:56px;gap:28px}
+  .story{margin-top:34px;gap:26px}
   .letter-t{font-size:24px}
-  .letter-s{margin-top:24px;font-size:13px}
-  .pin-1,.pin-2{--fs:4.3cqw}
-  .pin-3{--fs:3.9cqw}
+  .letter-s{margin-top:22px;font-size:13px}
+}
+@media (max-width:900px){
+  /* Активная область кадра исключает прозрачные поля исходных рамок. */
+  .board{gap:clamp(12px,2.4vw,20px)}
+  .story-pin{margin:0;aspect-ratio:var(--frame-ratio)}
+  .story-pin>img{position:absolute;width:var(--frame-width);max-width:none;left:var(--frame-left);top:var(--frame-top)}
+  .story-pin-1,.story-pin-2{--frame-width:135.14%;--frame-left:-17.57%;--caption-y:88%}
+  .story-pin-1{--frame-ratio:858/699;--frame-top:-13.82%}
+  .story-pin-2{--frame-ratio:858/893;--frame-top:-12.99%}
+  .story-pin-new{--frame-width:109.89%;--frame-left:-4.95%;--frame-top:0;--frame-ratio:510/687;--caption-y:85%}
+  .story-pin-window{inset:12.5% 10.6% 21.4% 8.4%}
+  .story-pin figcaption{left:10%;right:10%;font-size:clamp(15px,3vw,20px);line-height:1.04;text-wrap:balance}
+}
+@media (max-width:520px){
+  .board{grid-template-columns:minmax(0,1fr);max-width:min(100% - 24px,276px);gap:13px}
+  .story-pin-1,.story-pin-4{--r:-1.6deg}
+  .story-pin-2,.story-pin-3{--r:1.5deg}
 }
 @media (prefers-reduced-motion:reduce){
-  .pain .pin{translate:none!important}
+  .pain .story-pin{translate:none!important}
   .pain .mk{background-size:100% 100%!important;color:var(--on-red)!important}
 }

@@ -7,12 +7,10 @@
    С 18.11 в блок входит программа (бывший блок 10): в плашке каждого участка его модули, номер и короткая строка.
    Без JS и при prefers-reduced-motion: дорога и все этапы видны сразу, болид стоит на старте. */
 
-.rt{padding:128px var(--m) 72px;overflow:clip}
+.rt{padding:clamp(56px,9vh,96px) var(--m) 72px;overflow:clip}
 .rt-in{max-width:1328px;margin:0 auto}
-.rt-sub{margin:24px auto 0;max-width:38em;text-align:center;font:400 20px/1.5 var(--text);color:var(--muted);text-wrap:pretty}
-.rt-sub2{margin-top:6px}
 
-.rt-trk{position:relative;margin-top:72px;padding-bottom:190px;--rw:56px}
+.rt-trk{position:relative;margin-top:56px;padding-bottom:190px;--rw:56px}
 .rt-road{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .rt-asph{fill:none;stroke:#1d1c1b;stroke-width:var(--rw);stroke-linecap:butt}
 .rt-dash{fill:none;stroke:#EFE6DE;stroke-width:3;stroke-dasharray:18 20;opacity:.7}
@@ -55,8 +53,17 @@
   font:700 21px/1.25 var(--display);color:#fff}
 /* модули участка: номер узким шрифтом, название и строка о чём модуль */
 .rt-mods{list-style:none;margin-top:20px;border-top:1px solid rgba(255,255,255,.22)}
-.rt-mods li{display:grid;grid-template-columns:48px 1fr;gap:0 12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.12)}
-.rt-mods li:last-child{border-bottom:0;padding-bottom:0}
+.rt-mods li{border-bottom:1px solid rgba(255,255,255,.12)}
+.rt-module{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:0 10px;width:100%;padding:14px 0;align-items:start;
+  border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.rt-module:disabled{cursor:default}
+.rt-module:disabled .rt-open{visibility:hidden}
+.rt-module:enabled:hover .rt-mt b{text-decoration:underline;text-underline-offset:.18em}
+.rt-module:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.rt-open{font:600 16px/1.35 var(--display)}
+.rt-tip{margin:14px auto 0;text-align:center;color:var(--muted);font:500 16px/1.4 var(--text)}
+.rt-mods li:last-child{border-bottom:0}
+.rt-mods li:last-child .rt-module{padding-bottom:0}
 .rt-mn{font:900 30px/1 var(--cond);color:rgba(255,255,255,.42);letter-spacing:.01em}
 .rt-mt{font:400 16px/1.45 var(--text);color:rgba(246,238,230,.82)}
 .rt-mt b{display:block;margin-bottom:2px;font:700 19px/1.25 var(--display);color:#fff}
@@ -66,14 +73,14 @@
 .rt.js .rt-wk,.rt.js .rt-t{transition:opacity .6s}
 .rt.js .rt-card{transition:opacity .7s,transform .8s var(--ease)}
 .rt.js .rt-st:not(.on) .rt-wk,.rt.js .rt-st:not(.on) .rt-t{opacity:.25}
-.rt.js .rt-st:not(.on) .rt-card{opacity:0;transform:translateY(34px)}
+.rt.js .rt-st:not(.on):not(:focus-within) .rt-card{opacity:0;transform:translateY(34px)}
 /* модули выезжают по одному следом за плашкой */
 .rt.js .rt-mods li{transition:opacity .5s,transform .6s var(--ease)}
 .rt.js .rt-st.on .rt-mods li:nth-child(1){transition-delay:.18s}
 .rt.js .rt-st.on .rt-mods li:nth-child(2){transition-delay:.28s}
 .rt.js .rt-st.on .rt-mods li:nth-child(3){transition-delay:.38s}
 .rt.js .rt-st.on .rt-mods li:nth-child(4){transition-delay:.48s}
-.rt.js .rt-st:not(.on) .rt-mods li{opacity:0;transform:translateX(-14px)}
+.rt.js .rt-st:not(.on):not(:focus-within) .rt-mods li{opacity:0;transform:translateX(-14px)}
 
 /* без JS: простая прямая дорога по центру */
 .rt:not(.js) .rt-trk::before{content:"";position:absolute;left:50%;top:0;bottom:40px;width:24px;margin-left:-12px;background:#1d1c1b}
@@ -91,9 +98,8 @@
 
 /* телефон и вертикальный планшет: узкая змейка у левого края */
 @media (max-width:900px){
-  .rt{padding:72px var(--m) 72px}
+  .rt{padding:64px var(--m) clamp(36px,6vw,50px)}
   .rt-head .h2{font-size:min(10.2vw,42px)}
-  .rt-sub{margin-top:16px;font-size:16px}
   .rt-trk{margin-top:40px;padding:0 0 0 58px;--rw:24px}
   .rt-dash{stroke-width:2;stroke-dasharray:9 11}
   .rt-done{stroke-width:2.5;stroke-dasharray:9 11}
@@ -106,9 +112,8 @@
   .rt-card{margin-top:14px;padding:20px 20px 22px}
   .rt-card p{font-size:16px}
   .rt-card .rt-res{font-size:18px;margin-top:14px;padding-top:14px}
-  .rt-sub2{margin-top:4px}
   .rt-mods{margin-top:14px}
-  .rt-mods li{grid-template-columns:34px 1fr;gap:0 8px;padding:12px 0}
+  .rt-module{grid-template-columns:30px minmax(0,1fr) auto;gap:0 6px;padding:12px 0}
   .rt-mn{font-size:22px;padding-top:1px}
   .rt-mt{font-size:14px}
   .rt-mt b{font-size:16px}
@@ -119,3 +124,24 @@
 @media (prefers-reduced-motion:reduce){
   .rt .rt-st .rt-card,.rt .rt-st .rt-wk,.rt .rt-st .rt-t,.rt .rt-mods li{opacity:1!important;transform:none!important}
 }
+
+/* Нативный dialog удерживает фокус, а список прокручивается независимо от страницы. */
+.rt-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(620px,calc(100% - 28px));max-width:none;
+  max-height:calc(100dvh - 28px);overflow:hidden;border:1px solid #221a17;background:var(--cream);color:var(--ink);
+  box-shadow:0 18px 54px rgba(0,0,0,.3)}
+.rt-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.rt-dialog::backdrop{background:rgba(13,10,9,.72)}
+html:has(.rt-dialog[open]),body:has(.rt-dialog[open]){overflow:hidden}
+.rt-dialog-head{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:clamp(16px,4vw,27px);
+  color:var(--on-red);background:var(--red) var(--wave);background-size:auto,28px 9px}
+.rt-dialog-label{font:700 12px/1.2 var(--display);text-transform:uppercase;letter-spacing:.1em}
+.rt-dialog-head h3{margin-top:5px;font:900 clamp(24px,5vw,41px)/1.04 var(--cond)}
+.rt-close{display:grid;place-items:center;width:42px;height:42px;border:1px solid currentColor;background:none;color:inherit;
+  font:500 28px/1 var(--text);cursor:pointer}
+.rt-close:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.rt-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(13px,3vw,24px)}
+.rt-dialog-body ol{counter-reset:lesson;list-style:none}
+.rt-dialog-body li{counter-increment:lesson;display:grid;grid-template-columns:2ch minmax(0,1fr);gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--line);font:500 clamp(15px,2.4vw,17px)/1.4 var(--text)}
+.rt-dialog-body li::before{content:counter(lesson,decimal-leading-zero);color:var(--red);font-weight:700}
+.rt-dialog-body li:last-child{border-bottom:0}

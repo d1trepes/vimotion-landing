@@ -1,122 +1,111 @@
-/* Блок 1: первый экран подстраивается под окно и растёт по высоте на низких экранах.
-   Отступ снизу равен боковым полям. Без JS работает CSS-вёрстка. */
+/* Общая геометрия живого портрета и постера. Просветы измеряются до силуэта. */
 (function(){
   'use strict';
-  var root=document.documentElement,hero=document.getElementById('hero');
+  var hero=document.getElementById('hero');
   if(!hero)return;
-  var inn=hero.querySelector('.hero-in'),wm=hero.querySelector('.wm'),pt=document.getElementById('pt'),
-      copy=hero.querySelector('.copy'),stats=hero.querySelector('.stats'),hdr=document.querySelector('.hdr');
-  var WM=471/1600,PT=690/744;
-  /* силуэт человека по всей петле: левый и правый край в долях ширины кадра, 32 полосы сверху вниз */
-  var SL=[1,.467,.402,.366,.344,.33,.319,.312,.308,.304,.301,.301,.301,.304,.319,.33,.377,.377,.366,.304,.239,.174,.134,.116,.101,.087,.076,.065,.058,.054,.047,.04],
-      SR=[0,.529,.612,.652,.667,.681,.699,.707,.707,.717,.721,.717,.707,.692,.699,.681,.656,.645,.641,.699,.764,.826,.877,.895,.906,.92,.931,.938,.942,.949,.957,.96];
-  /* те же границы, что в 01-hero.css */
-  var mqT=matchMedia('(max-width:1480px)'),mqP=matchMedia('(max-width:679px)');
+  var frame=hero.querySelector('.hero-in'), art=hero.querySelector('.hero-visual'),
+      pt=hero.querySelector('.pt'), copy=hero.querySelector('.copy'), stats=hero.querySelector('.stats');
+  var stacked=matchMedia('(max-width:740px)');
+  var side=matchMedia('(max-width:1180px), (max-aspect-ratio:13/10)');
+  var aspect=744/690, markRatio=471/1600;
+  /* Границы альфа-канала постера с шагом в 5% высоты. */
+  var silhouette=[[.5,.5],[.5,.5],[.386,.625],[.345,.664],[.324,.69],[.31,.706],[.305,.714],
+    [.305,.715],[.305,.696],[.321,.687],[.364,.657],[.38,.628],[.36,.649],[.251,.753],
+    [.163,.841],[.12,.891],[.095,.911],[.078,.929],[.062,.94],[.055,.949],[.044,.956]];
+  var pending=0;
 
-  /* высота окна без панелей браузера: --vhl из <head> (на телефонах фиксируется при загрузке), иначе svh */
-  var probe=document.createElement('div');
-  probe.style.cssText='position:fixed;left:0;top:0;width:0;height:var(--vhl,100svh);visibility:hidden;pointer-events:none';
-  document.body.appendChild(probe);
-
-  function px(v){return Math.round(v*100)/100+'px'}
-  function reset(){
-    root.classList.remove('vm-fit');
-    hero.style.removeProperty('--hero-height');
-    [wm,pt,copy,stats].forEach(function(e){e.removeAttribute('style')});
+  function extent(start,end,side){
+    if(end<.055||start>1)return null;
+    start=Math.max(.055,start);
+    end=Math.min(1,end);
+    function at(y){
+      var pos=y*20, row=Math.min(19,Math.floor(pos)), t=pos-row;
+      return silhouette[row][side]+(silhouette[row+1][side]-silhouette[row][side])*t;
+    }
+    var edge=side?Math.max:Math.min;
+    var x=edge(at(start),at(end));
+    for(var i=Math.ceil(start*20);i<=end*20;i++)x=edge(x,silhouette[i][side]);
+    return x;
   }
-  function place(e,l,t,w,s){
-    var st=e.style;st.left=px(l);st.top=px(t);
-    if(w!=null)st.width=px(w);
-    if(s!=null){st.transform=s!==1?'scale('+s.toFixed(4)+')':'';st.transformOrigin='0 0'}
+
+  function textLines(element){
+    var range=document.createRange(), walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT), lines=[], text;
+    while((text=walker.nextNode())){
+      if(!text.data.trim())continue;
+      range.selectNodeContents(text);
+      Array.prototype.push.apply(lines,range.getClientRects());
+    }
+    return lines;
   }
 
-  function fit(){
-    fitInner();
+  function setPixels(name,value){frame.style.setProperty(name,Math.round(value)+'px');}
+  function clearLayout(){
+    ['--hero-mark-top','--hero-mark-width','--hero-portrait-height','--hero-portrait-x'].forEach(function(prop){
+      frame.style.removeProperty(prop);
+    });
+  }
+
+  function compose(){
+    clearLayout();
+    if(stacked.matches)return;
+
+    var portraitHeight=pt.offsetHeight, box=art.getBoundingClientRect();
+    if(!portraitHeight||!box.width)return;
+    var tablet=side.matches, text=textLines(copy), rec=stats.getBoundingClientRect();
+    if(tablet)text.push(rec);
+    var gutter=Math.max(11,box.width*.010), center=box.width*(tablet ? .77 : .50);
+    var artFloor=box.bottom, fit;
+
+    for(var scale=1;scale>=.69;scale-=.035){
+      var height=portraitHeight*scale, width=height*aspect, x=box.left+center-width/2, y=artFloor-height;
+      var leftGap=Infinity;
+      text.forEach(function(line){
+        var edge=extent((line.top-y)/height,(line.bottom-y)/height,0);
+        if(edge!==null)leftGap=Math.min(leftGap,x+edge*width-line.right);
+      });
+      if(!isFinite(leftGap))leftGap=x+width*.28-copy.getBoundingClientRect().right;
+      var low=Math.max(-box.width*.085,gutter-leftGap);
+      var high, target;
+      if(tablet){
+        var faceRight=x+extent(.055,.60,1)*width;
+        high=Math.min(box.width*.10,innerWidth-gutter-faceRight);
+        target=0;
+      }else{
+        var right=extent((rec.top-y)/height,(rec.bottom-y)/height,1);
+        var rightGap=rec.left-(x+(right===null ? .95 : right)*width);
+        high=Math.min(box.width*.16,rightGap-gutter);
+        target=(rightGap-leftGap)/2;
+      }
+      fit={height:height,x:center+Math.min(high,Math.max(low,target))};
+      if(low<=high)break;
+    }
+
+    setPixels('--hero-portrait-height',fit.height);
+    setPixels('--hero-portrait-x',fit.x);
+    var copyTop=copy.getBoundingClientRect().top;
+    var ceiling=Math.max(24,Math.min(copyTop,rec.top)-box.top-gutter);
+    var markWidth=Math.min(box.width,ceiling/markRatio);
+    var markHeight=markWidth*markRatio;
+    var hairTop=artFloor-fit.height*.945;
+    var top=tablet?Math.min(box.height*.24,ceiling-markHeight,Math.max(0,hairTop-box.top-markHeight*.83)):0;
+    setPixels('--hero-mark-width',markWidth);
+    setPixels('--hero-mark-top',top);
+  }
+
+  function sync(){
+    pending=0;
+    compose();
+    hero.style.setProperty('--hero-height',hero.offsetHeight+'px');
     if(window.vmLive&&window.vmLive.relayout)window.vmLive.relayout();
   }
-  function fitInner(){
-    reset();
-    /* старые стили из кеша: ничего не трогаем, работает CSS-вёрстка */
-    if(getComputedStyle(root).getPropertyValue('--hero-fit').trim()!=='1')return;
-    var W=inn.clientWidth,H=probe.getBoundingClientRect().height||innerHeight;
-    var m=parseFloat(getComputedStyle(root).getPropertyValue('--m'))||56;
-    root.classList.toggle('hero-compact',mqP.matches&&W<=360);
-    var hh=hdr?hdr.offsetHeight:76;
-    var cr=copy.getBoundingClientRect(),sr=stats.getBoundingClientRect();
-    var Cw=cr.width,Ch=cr.height,Sw=sr.width,Sh=sr.height;
-    /* фактические рамки строк заголовка, абзаца относительно колонки (без пустоты справа) */
-    var boxes=[];copy.querySelectorAll('.ln,.sub').forEach(function(e){
-      var r=e.getBoundingClientRect(),right=r.right;
-      if(!e.classList.contains('btn')){var rg=document.createRange();rg.selectNodeContents(e);right=rg.getBoundingClientRect().right}
-      boxes.push({t:r.top-cr.top,b:r.bottom-cr.top,r:right-cr.left})});
-    var phone=mqP.matches,desk=!mqT.matches;
-    var wmFull=W-2*m,heroH,pw,ph,col;
-
-    if(desk){
-      /* На широком экране портрет между текстом и цифрами. */
-      col=Math.max(Ch,Sh);
-      var room=H-hh-6-m,maxWordmark=Math.min(wmFull,1440);
-      var wmW=Math.max(maxWordmark*.74,Math.min(maxWordmark,(room-col)/WM));
-      var wmH=wmW*WM;
-      var s=Math.max(.9,Math.min(1,(room-wmH)/col));
-      heroH=Math.max(H,hh+wmH+6+col*s+m);
-      var wmL=(W-wmW)/2;
-      var cx=wmL+.579*wmW;
-      ph=Math.min(W*PT,heroH-(hh+.12*wmH));pw=ph/PT;
-      var cTop=heroH-m-Ch*s,sTop=heroH-m-Sh*s,sLeft=W-m-Sw*s,cx0=cx;
-      var lefts=boxes.map(function(bx){return {t:cTop+bx.t*s,b:cTop+bx.b*s,r:m+bx.r*s}});
-      for(var it=0;it<60;it++){
-        var top=heroH-ph,lo=pw/2,hi=W-pw/2;
-        for(var k=1;k<32;k++){
-          var y0=top+k*ph/32,y1=y0+ph/32;
-          lefts.forEach(function(bx){if(bx.b>y0&&bx.t<y1)lo=Math.max(lo,bx.r+20-(SL[k]-.5)*pw)});
-          if(sTop<y1)hi=Math.min(hi,sLeft-20-(SR[k]-.5)*pw);
-        }
-        if(lo<=hi){cx=Math.max(lo,Math.min(cx0,hi));break}
-        ph*=.97;pw=ph/PT;
-      }
-      place(wm,wmL,hh,wmW);
-      place(pt,cx-pw/2,heroH-ph,pw);pt.style.height=px(ph);
-      place(copy,m,cTop,Cw,s);
-      place(stats,sLeft,sTop,Sw,s);
-    }else if(!phone){
-      /* Две колонки: размер портрета задаёт правая колонка, независимо от длины текста. */
-      var textGap=H<600?16:24,brandBottom=hh+wmFull*WM;
-      col=Ch+textGap+Sh;
-      pw=Math.min(W*.66,680,Math.max(W*.47,(H-brandBottom+20)/PT));ph=pw*PT;
-      heroH=Math.max(H,brandBottom+16+col+m);
-      var portraitLeft=Math.max(m+Math.max(Cw,Sw)+12,W-m*.4-pw);
-      place(wm,m,hh,wmFull);
-      place(pt,portraitLeft,heroH-ph,pw);pt.style.height=px(ph);
-      place(copy,m,heroH-m-col,Cw);
-      place(stats,m,heroH-m-Sh,Sw);
-    }else{
-      /* Телефоны: крупный портрет перед текстом. */
-      var wmTop=hh+4;
-      var ptTop=wmTop+.04*wmFull*WM,g1=12,statsGap=root.classList.contains('hero-compact')?12:20;
-      col=Ch+statsGap+Sh;
-      pw=Math.min(W*.9,530);ph=pw*PT;
-      var copyTop=ptTop+ph+g1;
-      var minimum=parseFloat(root.style.getPropertyValue('--vm-hero-min'))||H;
-      heroH=Math.max(minimum,copyTop+col+m);
-      place(wm,m,wmTop,wmFull);
-      place(pt,(W-pw)/2,ptTop,pw);pt.style.height=px(ph);
-      place(stats,m,copyTop+Ch+statsGap,W-2*m);
-      place(copy,m,copyTop,W-2*m);
-    }
-    hero.style.setProperty('--hero-height',px(heroH));
-    root.classList.add('vm-fit');
+  function queue(){if(!pending)pending=requestAnimationFrame(sync);}
+  sync();
+  document.documentElement.classList.add('vm-fit');
+  if(window.ResizeObserver){
+    var observer=new ResizeObserver(queue);
+    [hero,copy,stats].forEach(function(element){observer.observe(element);});
   }
-
-  var raf=0,lastW=0,lastH=0;
-  function schedule(){
-    var W=inn.clientWidth,H=probe.getBoundingClientRect().height;
-    if(W===lastW&&H===lastH)return;
-    lastW=W;lastH=H;cancelAnimationFrame(raf);raf=requestAnimationFrame(fit);
-  }
-  function force(){lastW=lastH=0;schedule()}
-  addEventListener('vmviewport',schedule);
-  addEventListener('load',force);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(force);
-  fit();lastW=inn.clientWidth;lastH=probe.getBoundingClientRect().height;
+  addEventListener('vmviewport',queue);
+  addEventListener('resize',queue,{passive:true});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(queue);
 })();

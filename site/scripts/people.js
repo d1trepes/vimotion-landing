@@ -16,7 +16,8 @@
   function cover(){
     tick=0;
     var top=sec.getBoundingClientRect().top,vh=window.vmVH||innerHeight||1;
-    var p=Math.max(0,Math.min(1,1-top/vh));
+    var visibleHero=hero?Math.min(vh,hero.offsetHeight):vh;
+    var p=Math.max(0,Math.min(1,1-top/Math.max(1,visibleHero)));
     p=Math.round(p*100)/100;
     if(p!==cov){cov=p;(hero||root).style.setProperty('--cover',p)}
     var h=top<=0;

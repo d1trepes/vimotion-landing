@@ -1,5 +1,4 @@
-/* Блок 11. Перчатки «ложатся» на край плашки, пункты проявляются по очереди, когда блок входит в экран.
-   Без IntersectionObserver или при prefers-reduced-motion всё видно сразу. */
+/* Карточки результатов появляются при входе секции в экран. */
 (function(){
   'use strict';
   var sec=document.querySelector('.rc');if(!sec||!('IntersectionObserver' in window))return;

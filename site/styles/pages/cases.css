@@ -1,5 +1,5 @@
 /* Кейсы (21.11, вторая версия по правкам клиента). Страницы собирает tools/cases.py.
-   cases.html — «Пьедестал ViMotion»: ряд косых полос с лицами (нравится клиенту) и все кейсы карточками.
+   cases.html — «Зал славы»: ряд косых полос с лицами (нравится клиенту) и все кейсы карточками.
    case-<имя>.html — отдельная страница человека:
      тёмный первый экран как асфальт блока 14: имя, сомнение на старте зачёркивается красной линией, загорается результат, справа цветное косое фото;
      история на креме: заголовок из прототипа, табло с двумя цифрами, текст, прямая речь на тёмной косой плашке, доказательства;
@@ -31,54 +31,65 @@ html:not(.anim) .st-line{background-size:100% 3px}
 .btn-k{background:var(--ink);color:var(--on-red)}
 .btn-k:hover{background:#2c2c2c}
 
-/* ---------- хаб: пьедестал ---------- */
-.cs-top{padding:88px var(--m) 96px;text-align:center}
+/* ---------- Зал славы ---------- */
+.cs-top{padding:64px var(--m) 46px;text-align:center}
 .cs-h{font:900 min(7vw,104px)/1 var(--cond);letter-spacing:-.005em;color:var(--ink)}
 .cs-sub{max-width:36em;margin:28px auto 0;font:400 20px/1.5 var(--text);color:var(--muted);text-wrap:pretty}
-.cs-faces{list-style:none;max-width:1240px;margin:64px auto 0;padding:0 40px;display:flex;gap:12px;height:340px}
+.cs-telegram{margin-top:24px}
+.cs-faces{list-style:none;max-width:1240px;margin:48px auto 0;padding:0 40px;display:flex;gap:12px;height:340px}
 .cs-faces li{position:relative;flex:1 1 0;min-width:0;transform:skewX(var(--sk));transition:translate .5s var(--ease)}
 .cs-faces a{position:absolute;inset:0;display:block;overflow:hidden;background:#d9cec5;color:var(--on-red);text-decoration:none;backface-visibility:hidden}
 .cs-faces img{position:absolute;top:0;left:50%;width:300px;max-width:none;height:100%;object-fit:cover;object-position:50% 25%;
-  transform:translateX(-50%) skewX(10deg);filter:grayscale(1) contrast(.95);transition:filter .45s ease}
+  transform:translateX(-50%) skewX(10deg);filter:saturate(.94) brightness(1.035);transition:filter .45s ease}
 .cs-faces a::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(10,10,10,.7))}
 .cs-faces span{position:absolute;z-index:1;left:50%;bottom:20px;transform:translateX(-50%) skewX(10deg);writing-mode:vertical-rl;rotate:180deg;
   font:900 22px/1 var(--cond);white-space:nowrap}
+.cs-faces li:focus-within{translate:0 -10px}
 .cs-faces a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (hover:hover) and (pointer:fine){
   .cs-faces li:hover{translate:0 -10px}
   .cs-faces li:hover img{filter:none}
 }
-.anim .cs-top:not(.is-in) .cs-faces li{opacity:0;translate:90px 0}
-.cs-top.is-in .cs-faces li{animation:cs-in .9s var(--ease) both;animation-delay:calc(var(--i)*70ms)}
-@keyframes cs-in{from{opacity:0;translate:90px 0}to{opacity:1;translate:0 0}}
+.anim .cs-top:not(.is-in) .cs-faces li{opacity:0;transform:translateX(90px) skewX(var(--sk))}
+.anim .cs-top.is-in .cs-faces li{animation:cs-in .9s var(--ease) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes cs-in{from{opacity:0;transform:translateX(90px) skewX(var(--sk))}to{opacity:1;transform:skewX(var(--sk))}}
 
 /* ---------- хаб: все кейсы карточками ---------- */
-.cs-all{padding:24px var(--m) 136px}
+.cs-all{padding:20px var(--m) clamp(56px,8vw,104px)}
 .cc-grid{list-style:none;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
-.cc{transition:opacity .7s,translate .9s var(--ease);transition-delay:calc(var(--i) * 0s)}
+.cc{scroll-margin-top:calc(var(--hb) + 22px);transition:opacity .7s,translate .9s var(--ease);transition-delay:calc(var(--i) * 0s)}
 .cc:nth-child(even){transition-delay:.09s}
 .anim .cc:not(.is-in){opacity:0;translate:0 30px}
-.cc-a{position:relative;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:36px;align-items:center;height:100%;padding:28px 36px 28px 40px;
-  background:#F7F1EA;color:var(--ink);text-decoration:none;box-shadow:0 18px 40px -28px rgba(60,30,10,.4);
+.cc-card{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);align-items:stretch;min-height:300px;height:100%;
+  overflow:hidden;background:#F7F1EA;color:var(--ink);box-shadow:0 18px 40px -28px rgba(60,30,10,.4);
   transition:translate .5s var(--ease),box-shadow .5s}
-.cc-ph{display:block;aspect-ratio:3/4;transform:skewX(var(--sk))}
-.cc-ph>.ph-k{height:100%}
-.cc-ph2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.cc-ph2 .ph-k img{left:-34%;width:168%}
-.cc-ph img{filter:grayscale(1) contrast(.95);transition:filter .5s ease}
-.cc-tx{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.cc-ph{display:grid;overflow:hidden}
+.cc-ph2{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:#fff}
+.cc-ph>.ph-k{min-width:0;min-height:0}
+.cc-ph .ph-k img{inset:0;width:100%;height:100%;transform:none;object-position:center 25%;
+  filter:saturate(.94) brightness(1.035);transition:filter .5s ease}
+.cc-ph2 .ph-k img{object-position:center top}
+@media (min-width:721px){.cc-ph2 .ph-k:first-child img{object-position:34% top}}
+.cc-tx{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;
+  padding:clamp(20px,2.4vw,34px)}
 .cc-nm{font:900 36px/1 var(--cond)}
-.cc-dq{margin-top:12px;font:500 16px/1.4 var(--text);color:var(--muted)}
-.cc-res{margin-top:22px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
-.cc-res b{font:900 52px/.95 var(--cond);letter-spacing:-.01em;white-space:nowrap}
+.cc-dq{margin-top:10px;font:500 16px/1.4 var(--text);color:var(--muted)}
+.cc-res{margin-top:15px;display:grid;justify-items:start;gap:6px}
+.cc-res b{font:900 52px/.95 var(--cond);letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cc-l{font:400 15px/1.3 var(--text);color:var(--muted)}
-.cc-go{display:inline-flex;align-items:center;gap:10px;margin-top:24px;font:700 13px/1 var(--display);letter-spacing:.07em;text-transform:uppercase}
-.cc-go svg{width:15px;height:15px;transition:transform .35s var(--ease)}
-.cc-a:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.cc-summary{margin-top:14px;font:400 clamp(14px,1.15vw,17px)/1.45 var(--text);color:var(--muted)}
+.cc-videos{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;gap:8px;width:100%;
+  list-style:none;margin-top:auto;padding-top:18px}
+.cc-videos li{display:grid;min-width:0}
+.cc-go{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:7px 12px;
+  border:1px solid #c8a9a0;color:var(--red);font:700 13px/1.25 var(--display);text-decoration:none}
+.cc-go:hover{border-color:var(--red);background:var(--red);color:var(--on-red)}
+.cc-go svg{flex:none;width:15px;height:15px;transition:transform .35s var(--ease)}
+.cc-go:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 @media (hover:hover) and (pointer:fine){
-  .cc-a:hover{translate:0 -6px;box-shadow:0 28px 50px -26px rgba(60,30,10,.5)}
-  .cc-a:hover .cc-ph img{filter:none}
-  .cc-a:hover .cc-go svg{transform:translate(3px,-3px)}
+  .cc-card:hover{translate:0 -6px;box-shadow:0 28px 50px -26px rgba(60,30,10,.5)}
+  .cc-card:hover .cc-ph img{filter:none}
+  .cc-go:hover svg{transform:translate(3px,-3px)}
 }
 
 /* ---------- кейс: переключатель людей ---------- */
@@ -182,7 +193,7 @@ html:not(.anim) .st-line{background-size:100% 3px}
 /* Ангелина и Остап: два фото рядом с зазором, как в карточке хаба, а не друг под другом */
 .cx-next-ph.cx-ph2{display:grid;grid-template-columns:1fr 1fr;gap:6px;box-shadow:none}
 .cx-next-ph.cx-ph2 .ph-k img{left:-34%;width:168%}
-.cx-next-ph img{filter:grayscale(1) contrast(.95);transition:filter .5s ease}
+.cx-next-ph img{filter:saturate(.94) brightness(1.035);transition:filter .5s ease}
 .cx-next-tx{display:flex;flex-direction:column;align-items:flex-start}
 .cx-next-nm{font:900 min(6vw,72px)/.95 var(--cond)}
 .cx-next-dq{margin-top:14px;font:500 18px/1.4 var(--text);color:var(--muted)}
@@ -207,10 +218,9 @@ html:not(.anim) .st-line{background-size:100% 3px}
 
 /* ---------- планшет ---------- */
 @media (max-width:1180px){
-  .cs-top{padding:72px var(--m) 80px}
+  .cs-top{padding:72px var(--m) 50px}
   .cs-faces{height:290px;padding:0 24px;gap:10px}
   .cs-faces span{font-size:19px}
-  .cc-a{grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:28px;padding:24px 26px 24px 32px}
   .cc-nm{font-size:30px}.cc-res b{font-size:42px}
   .cx-bar-in{justify-content:flex-start}
   .cx-hero-in{grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:48px}
@@ -223,19 +233,22 @@ html:not(.anim) .st-line{background-size:100% 3px}
 @media (max-width:720px){
   .pg-cases{--sk:-6deg;--bar:48px}
   .ph-k img{transform:skewX(6deg);left:-8%;width:116%}
-  .cs-top{padding:48px var(--m) 56px}
+  .cs-top{padding:48px var(--m) 38px}
   .cs-h{font-size:min(13vw,60px)}
   .cs-sub{font-size:16px;margin-top:18px}
   .cs-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:10px 8px;padding:0 10px;margin-top:40px}
   .cs-faces li{aspect-ratio:3/4.6}
-  .cs-faces img{width:150px;transform:translateX(-50%) skewX(6deg)}
+  .cs-faces img{width:max(125%,112px);object-position:center 14%;transform:translateX(-50%) skewX(6deg)}
   .cs-faces span{writing-mode:horizontal-tb;rotate:0deg;bottom:8px;font-size:13px;transform:translateX(-50%) skewX(6deg);white-space:normal;text-align:center;width:90%;line-height:1}
   .cs-all{padding:8px var(--m) 88px}
   .cc-grid{gap:16px}
-  .cc-a{grid-template-columns:minmax(0,108px) minmax(0,1fr);gap:20px;padding:18px 18px 18px 22px}
+  .cc-card{grid-template-columns:minmax(0,36fr) minmax(0,64fr);min-height:240px}
+  .cc-ph2{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+  .cc-tx{padding:16px clamp(12px,3vw,20px)}
+  .cs-telegram{margin-top:20px}
   .cc-nm{font-size:26px}.cc-dq{font-size:13px;margin-top:8px}
-  .cc-res{margin-top:14px}.cc-res b{font-size:34px}.cc-l{font-size:13px}
-  .cc-go{margin-top:14px;font-size:11px}
+  .cc-res{margin-top:14px}.cc-res b{font-size:34px}.cc-l{font-size:clamp(11px,3.2vw,13px)}
+  .cc-go{font-size:12px;min-height:44px}
   .cx-bar a{padding:9px 12px;font-size:14px}
   .cx-bar .cx-all{margin-right:8px;padding-right:14px}
   .cx-hero{padding:40px var(--m) 64px}

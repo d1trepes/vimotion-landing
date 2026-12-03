@@ -1,54 +1,64 @@
-/* Блок 1. Первый экран */
-.hero{position:relative;min-height:max(760px,var(--vhl,100svh));overflow:hidden;background:var(--cream)}
-/* текст в потоке и прижат к низу, но никогда не выше низа вордмарка:
-   на невысоких экранах hero становится выше окна, поля остаются 56px */
-.hero-in{position:relative;width:var(--W);max-width:100%;margin:0 auto;min-height:inherit;display:flex;flex-direction:column;justify-content:flex-end;
-  /* нижний отступ 64px, на невысоких экранах сжимается до 32px */
-  --pb:clamp(32px,calc(var(--vhl,100svh) - 445px - (var(--W) - 2*var(--m))*471/1600),64px);
-  padding:calc(76px + (var(--W) - 2*var(--m))*471/1600 + 6px) 0 var(--pb)}
-/* зерно поверх всего первого экрана, включая шапку */
+/* Первый экран по высоте окна. На широком экране две колонки обрамляют портрет. */
+:root{--hero-frame:min(calc(100vw - 2*var(--m)),225dvh)}
+.hdr{padding-inline:max(var(--m),calc((100vw - var(--hero-frame))/2),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+.hero{position:relative;overflow:hidden;background:var(--cream)}
+.hero-in{width:var(--hero-frame);min-height:100dvh;margin:0 auto;padding-top:calc(var(--hb) + 5px);
+  display:grid;grid-template-rows:minmax(75px,1fr) auto}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:30;opacity:.08;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* вордмарк: левый и правый край по полям */
-.wm{position:absolute;z-index:1;left:var(--m);right:var(--m);top:76px;aspect-ratio:1600/471;pointer-events:none}
+.hero-visual{position:relative;container-type:size;overflow:hidden;--mobile-mark:min(100cqw,285cqh)}
+.wm{position:absolute;z-index:1;top:var(--hero-mark-top,0px);left:50%;translate:-50% 0;
+  width:var(--hero-mark-width,var(--mobile-mark));aspect-ratio:1600/471;pointer-events:none}
 .wm img{width:100%;height:100%}
+/* Компенсируем обрезку внешних краёв V и N, чтобы надпись заняла ровно поля шапки. */
+.wm img,.wm::before,.wm::after{position:absolute;top:0;left:-1.012%;width:101.214%;max-width:none;height:100%;
+  clip-path:inset(0 .2% 0 1%)}
 
-/* живое фото: голова перекрывает вордмарк, низ ровно по краю экрана */
-.pt{position:absolute;z-index:3;bottom:0;left:33.3%;width:47.9%;aspect-ratio:744/690}
+@supports (mask-image:url(../../img/wordmark.webp)){
+  .wm img{opacity:0}
+  .wm::before{content:"";
+    mask:url(../../img/wordmark.webp) center/100% 100% no-repeat;
+    background:linear-gradient(164deg,#a8141c 8%,#8d0610 39%,#a6181e 40%,#930812 52%,#76000a 100%)}
+  .wm::after{content:"";
+    mask:url(../../img/wordmark.webp) center/100% 100% no-repeat;
+    opacity:.23;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.29 .54' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E")}
+}
+
+.pt{position:absolute;z-index:3;left:var(--hero-portrait-x,50%);bottom:0;translate:-50% 0;
+  height:var(--hero-portrait-height,min(calc((100cqh - var(--mobile-mark)*.105)/.944),135cqw));width:auto;aspect-ratio:744/690}
 .pt img,.pt canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pt .live-source{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .pt canvas{opacity:0;transition:opacity .6s ease}
 .pt.live canvas{opacity:1}
 .pt.live img{opacity:0;transition:opacity .6s .25s ease}
 
-/* текст */
-.copy{position:relative;z-index:4;margin-left:var(--m);width:48%}
-.h1{font:900 min(calc(var(--W)*.038),55px)/1.02 var(--cond);letter-spacing:-.005em;color:var(--ink)}
-.h1 .ln{display:block}
-.h1 .hl{display:inline-block;white-space:nowrap;background:var(--red) var(--wave);background-size:auto,28px 9px;color:var(--on-red);padding:.03em .14em .07em;margin:.1em 0;border-radius:0}
-.nw{white-space:nowrap}
-/* абзац не заходит на плечо портрета (левый край портрета 33.3vw + ~8% его ширины) */
-.sub{margin-top:24px;font:400 20px/1.55 var(--text);color:#2a2522;max-width:min(520px,calc(37.2vw - var(--m) - 12px));text-wrap:pretty}
 
+.hero-info{position:relative;z-index:4;display:grid;gap:10px;text-align:left;padding:11px 0 14px}
+.copy{width:min(100%,620px)}
+.h1{font:800 clamp(22px,6.2vw,33px)/1.05 var(--display);letter-spacing:-.034em;color:var(--ink);
+  text-wrap:balance}
+.h1 .nw{display:inline-block;max-width:100%}
+.h1 .hl{display:inline-block;white-space:nowrap;background:var(--red) var(--wave);background-size:auto,28px 9px;color:var(--on-red);padding:.03em .14em .07em}
+.sub{margin:9px 0 0;font:400 clamp(14px,3.8vw,17px)/1.34 var(--text);
+  color:#2a2522;max-width:46ch;text-wrap:pretty}
 
-/* цифры в рамке-видоискателе */
-.stats{--c:var(--ink);--k:22px;list-style:none;position:absolute;z-index:5;right:var(--m);bottom:var(--pb);width:212px;padding:20px 22px;
+.stats{--c:var(--ink);--k:16px;position:relative;width:min(100%,620px);padding:22px 8px 10px;text-align:center;
   background:
    linear-gradient(var(--c),var(--c)) left top/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) left top/2px var(--k) no-repeat,
    linear-gradient(var(--c),var(--c)) right top/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) right top/2px var(--k) no-repeat,
    linear-gradient(var(--c),var(--c)) left bottom/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) left bottom/2px var(--k) no-repeat,
    linear-gradient(var(--c),var(--c)) right bottom/var(--k) 2px no-repeat,linear-gradient(var(--c),var(--c)) right bottom/2px var(--k) no-repeat}
-.stats::before{content:"";position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--red);animation:rec 1.6s steps(1) infinite}
-@keyframes rec{50%{opacity:.15}}
-.stat{padding:14px 0}
-.stat:first-child{padding-top:4px}
-.stat:last-child{padding-bottom:0}
-.stat+.stat{border-top:1px solid rgba(17,17,17,.18)}
-.stat-num{font:900 56px/.9 var(--cond);letter-spacing:-.005em}
-.stat-num small{font-size:.5em;font-weight:900;letter-spacing:-.01em;margin-left:.12em}
-.stat-lbl{margin-top:7px;text-transform:uppercase;font:600 11px/1.4 var(--display);letter-spacing:.08em;color:var(--muted)}
-
+.hero-rec{position:absolute;top:8px;right:13px;display:flex;align-items:center;gap:6px;
+  font:700 clamp(10px,1.2vw,13px)/1 var(--display);letter-spacing:.08em}
+.hero-rec::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
+.stat-list{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.stat{padding:0 clamp(5px,1.05vw,16px)}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat-num{font:900 clamp(25px,8vw,43px)/.95 var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-num small{font-size:.55em;margin-left:.16em}
+.stat-lbl{margin-top:5px;font:600 clamp(11px,2.8vw,14px)/1.18 var(--display);color:var(--muted)}
 /* появление после прелоадера */
 .is-loading .wm{clip-path:inset(0 0 100% 0)}
 .is-loading .pt{opacity:0;transform:translateY(9%)}
@@ -71,52 +81,73 @@
 @keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 
-/* ---------- планшет: текст и цифры в потоке, цифры строкой под текстом ---------- */
-@media (max-width:1480px){
-  .hero{min-height:var(--vhl,100svh)}
-  .hero-in{display:flow-root;width:100%;padding:0 0 8px}
-  .copy{width:min(44vw,520px);margin:calc(76px + (100vw - 2*var(--m))*471/1600 + 28px) 0 0 var(--m)}
-  .h1{font-size:clamp(22px,3.6vw,44px)}
-  .sub{font-size:17px;max-width:none}
-  .pt{left:48vw;width:52vw}
 
-  .stats{--k:20px;position:relative;right:auto;bottom:auto;display:flex;width:min(44vw,520px);margin:26px 0 0 var(--m);padding:14px clamp(8px,2vw,20px)}
-  .stat,.stat:first-child,.stat:last-child{flex:1;min-width:0;padding:0 clamp(4px,1.2vw,16px)}
-  .stat:first-child{padding-left:0}
-  .stat+.stat{border-top:0;border-left:1px solid rgba(17,17,17,.18)}
-  .stat-num{font-size:clamp(23px,3.5vw,38px)}
-  .stat-lbl{font-size:9.5px;letter-spacing:.05em}
+
+/* В первом ряду — слово и портрет, во втором — весь читаемый текст. На очень
+   низком экране минимальная высота рядов позволяет прокрутить оффер целиком. */
+@media (max-width:740px){
+  .hero-in{height:100dvh;height:max(100dvh,calc(var(--hb) + 360px))}
+  .hero-info{width:min(100%,620px);margin-inline:auto}
+}
+@media (max-width:740px) and (max-height:520px){
+  .hero-info{gap:7px;padding-block:8px 9px}
+  .h1{font-size:clamp(21px,5.7vw,28px)}
+  .stats{padding-block:20px 8px}
 }
 
-/* ---------- телефон и вертикальный планшет: портрет сверху, текст ниже ---------- */
-@media (max-width:679px){
-  .hero{min-height:var(--vm-hero-min,var(--vhl,100svh))}
-  .hero-in{padding-bottom:40px}
-  .wm{top:66px}
-  .pt{left:2vw;width:96vw;top:84px;bottom:auto}
-  .copy{width:auto;margin:calc(84px + 96vw*690/744 + 16px) var(--m) 0}
-  .h1{font-size:min(9.8vw,39px)}
-  .sub{font-size:16px;margin-top:14px;line-height:1.5}
-  .stats{width:auto;margin:20px var(--m) 0;padding:16px 14px}
-  .stat,.stat:first-child,.stat:last-child{padding:0 10px}
-  .stat:first-child{padding-left:0}
-  .stat-num{font-size:34px}
-  .stat-lbl{font-size:9px;letter-spacing:.05em}
-  .stats::before{top:8px;right:8px;width:6px;height:6px}
+/* Альбомная композиция. Размеры связаны с доступной шириной и высотой, а
+   hero-fit.js уточняет оптические просветы по контуру исходного портрета. */
+@media (min-width:741px){
+  .hero-in{--visual-top:calc(var(--hb) + 7px);--visual-height:calc(100dvh - var(--visual-top));
+    --portrait-size:min(calc(var(--visual-height)*.99),calc(var(--hero-frame)*.60));
+    --hero-bottom:clamp(14px,5.1dvh,108px);height:100dvh;min-height:380px;
+    position:relative;display:block;padding:0}
+  .hero-visual{position:absolute;inset:var(--visual-top) 0 0;overflow:visible}
+  .wm{width:var(--hero-mark-width,min(100%,150cqh))}
+  .pt{height:var(--hero-portrait-height,var(--portrait-size))}
+  .hero-info{display:contents}
+  .copy{position:absolute;z-index:4;left:0;bottom:var(--hero-bottom);width:min(39%,1440px)}
+  .h1{font-size:clamp(29px,min(calc(var(--hero-frame)*.032),6.25dvh),108px);line-height:1.04}
+  .sub{margin-top:clamp(12px,1.65dvh,29px);max-width:38ch;font-size:clamp(16px,min(1.43vw,3.0dvh),38px)}
+  .stats{position:absolute;z-index:4;right:0;bottom:var(--hero-bottom);width:clamp(132px,12.5vw,420px);
+    padding:clamp(22px,3.4dvh,46px) clamp(10px,1.1vw,26px) clamp(10px,1.4dvh,25px)}
+  .hero-rec{font-size:clamp(10px,.83vw,19px)}
+  .stat-list{grid-template-columns:1fr}
+  .stat{padding:clamp(5px,1.15dvh,21px) 0}
+  .stat:first-child{padding-top:0}
+  .stat:last-child{padding-bottom:0}
+  .stat+.stat{border-left:0;border-top:1px solid var(--line)}
+  .stat-num{font-size:clamp(33px,min(3.38vw,6.6dvh),110px)}
+  .stat-lbl{font-size:clamp(12px,min(1.01vw,2.25dvh),24px)}
 }
 
-/* метка для hero-fit.js: скрипт двигает блоки, только если загружены эти стили */
-:root{--hero-fit:1}
-
-/* Подгонка под окно (scripts/hero-fit.js): координаты задаёт скрипт. */
-.vm-fit .hero{min-height:0;height:var(--hero-height)}
-.vm-fit .hero-in{min-height:0;height:100%;padding:0;display:block}
-.vm-fit .wm{right:auto}
-.vm-fit .pt{bottom:auto;aspect-ratio:auto}
-.vm-fit .copy,.vm-fit .stats{position:absolute;margin:0;right:auto;bottom:auto}
-
-/* телефон в невысоком окне (браузер внутри Telegram и т. п.): плотнее колонка, место отдаётся портрету */
-.hero-compact .sub{margin-top:10px}
-.hero-compact .stats{padding:10px 12px}
-.hero-compact .stat-num{font-size:28px}
-.hero-compact .stat-lbl{margin-top:4px}
+@media (min-width:741px) and (max-width:1180px), (min-width:741px) and (max-aspect-ratio:13/10){
+  .hero-in{--portrait-size:min(calc(var(--visual-height)*.94),calc(var(--hero-frame)*.99));
+    --hero-bottom:clamp(15px,calc(12dvh - 44px),135px)}
+  .pt{left:var(--hero-portrait-x,77%)}
+  .hero-info{position:absolute;z-index:4;display:grid;gap:clamp(10px,1.5dvh,21px);
+    width:min(clamp(250px,40%,450px),100%);left:0;bottom:var(--hero-bottom);padding:0}
+  .copy,.stats{position:relative;inset:auto;width:100%;container-type:inline-size}
+  .h1{font-size:clamp(27px,min(8.15cqi,5.6dvh),49px)}
+  .sub{margin-top:10px;font-size:clamp(15px,1.7vw,21px);line-height:1.3}
+  .stats{padding:23px 4px 10px}
+  .stat-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat{padding:0 4px}
+  .stat+.stat{border-top:0;border-left:1px solid var(--line)}
+  .stat-num{font-size:clamp(23px,10.15cqi,43px)}
+  .stat-lbl{font-size:clamp(11px,4.35cqi,14px)}
+}
+@media (min-width:741px) and (max-aspect-ratio:9/10){
+  .hero-in{--hero-bottom:clamp(48px,calc(35dvh - 145px),275px);
+    --portrait-size:min(calc(var(--visual-height)*.94),calc(var(--hero-frame)*1.07))}
+  .hero-info{width:min(37%,420px)}
+  .h1{font-size:clamp(27px,3.8vw,46px)}
+  .h1 .nw{display:inline}
+}
+@media (min-width:741px) and (max-height:520px){
+  .hero-in{--hero-bottom:12px}
+  .h1{font-size:clamp(23px,5.55dvh,29px)}
+  .sub{margin-top:7px;font-size:14px;line-height:1.24}
+  .hero-info{gap:8px}
+  .stat-num{font-size:clamp(25px,6.9dvh,35px)}
+}

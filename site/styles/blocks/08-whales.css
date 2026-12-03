@@ -1,80 +1,42 @@
-/* Блок 8. Три кита ViMotion (20.11 упрощён по просьбе клиента).
-   Заголовок, подзаголовок, широкая картинка с тремя китами и подпись выбранного кита.
-   Вау-момент: прожектор. Когда сцена влезает в окно, она закреплена (sticky) и по скроллу свет переезжает с кита на кита,
-   а под картинкой меняется пункт (номер с наклоном, как на болиде, и текст). По кликам/тапам по киту свет переходит к нему.
-   В низком окне свет переключается при прокрутке самой картинки.
-   Без JS и при prefers-reduced-motion: всё освещено, три пункта списком. */
-
+/* Сцена закрепляется, когда иллюстрация и текст целиком помещаются на экране. */
 .hero~.wh{background:#0e0d0d;color:var(--on-red);overflow:clip}
 .wh-run{position:relative}
-.wh-stage{padding:128px var(--m) 136px}
+.wh-stage{padding:clamp(54px,8vh,84px) var(--m)}
 .wh-in{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
-
 .wh-h.h2{color:var(--on-red);font-size:min(5vw,72px)}
-.wh-sub{margin-top:22px;max-width:34em;font:400 19px/1.5 var(--text);color:rgba(246,238,230,.66);text-wrap:pretty}
+.wh-copy{width:min(100%,650px);margin-top:20px}
+.wh-sub{margin:0 auto;font:400 clamp(15px,1.5vw,19px)/1.45 var(--text);color:#dad0c9;text-wrap:pretty}
+.wh-list{list-style:none;margin:20px 0 0;display:grid;gap:14px}
+.wh-it h3{margin-bottom:5px;font:900 clamp(24px,3vw,38px)/1.05 var(--cond);color:var(--on-red)}
+.wh-n{color:#f1857d;font-variant-numeric:tabular-nums;margin-right:.17em}
+.wh-it p{font:400 clamp(15px,1.4vw,18px)/1.4 var(--text);color:#dad0c9;text-wrap:balance}
 
-.wh-pic{position:relative;width:min(100%,var(--wh-width,760px));margin-top:28px}
+.wh.js .wh-copy,.wh.js .wh-list{display:grid;align-items:center}
+.wh.js .wh-list{margin:0}
+.wh.js .wh-sub,.wh.js .wh-list,.wh.js .wh-it{grid-area:1/1}
+.wh.js .wh-sub,.wh.js .wh-it{visibility:hidden}
+.wh.js .wh-sub.on,.wh.js .wh-it.on{visibility:visible;animation:wh-caption .5s ease-out both}
+@keyframes wh-caption{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
+
+.wh-pic{position:relative;width:min(100%,var(--wh-width,690px));margin-top:22px}
 .wh-img{position:relative;aspect-ratio:1100/585;overflow:hidden}
 .wh-img img{width:100%;height:100%}
-/* вуаль прожектора: широкий слой с вырезом едет по transform, --sx ставит whales.js */
-.wh-img::after{content:"";position:absolute;top:0;bottom:0;left:-100%;width:300%;pointer-events:none;opacity:0;transition:opacity .6s;
-  background:radial-gradient(ellipse 7% 62% at 50% 48%,transparent 52%,rgba(9,9,9,.78) 100%);
-  transform:translateX(calc((var(--sx,48) - 50) * 1% / 3));will-change:transform}
-.wh.js .wh-img::after{opacity:1}
-/* зоны клика по китам */
-.wh-hit{display:none}
-.wh.js .wh-hit{display:grid;grid-template-columns:32% 32% 1fr;position:absolute;inset:0}
-.wh-hit button{border:0;background:transparent;cursor:pointer;touch-action:pan-y;touch-action:pan-y pinch-zoom}
-.wh-hit button:focus-visible{outline:2px solid var(--on-red);outline-offset:-4px}
+.wh-img::after{content:"";position:absolute;top:0;bottom:0;left:-100%;width:300%;pointer-events:none;opacity:0;
+  background:radial-gradient(ellipse 7% 62% at 50% 48%,transparent 52%,rgba(9,9,9,.62) 100%);
+  transform:translateX(calc((var(--sx,48) - 50) * 1% / 3));transition:opacity .5s,transform .74s var(--ease)}
+.wh.js .wh-img.is-lit::after{opacity:1}
 
-/* пункты: без JS списком, с JS виден только пункт выбранного кита */
-.wh-list{list-style:none;width:100%;max-width:640px;margin-top:8px;text-align:left}
-.wh-it{display:grid;grid-template-columns:84px 1fr;gap:14px;align-items:center;padding:16px 0}
-.wh-n{display:block;font:900 64px/.9 var(--cond);color:var(--on-red);transform:skewX(-10deg);transform-origin:left bottom}
-.wh-it p{font:400 19px/1.5 var(--text);color:rgba(246,238,230,.8);text-wrap:pretty}
-.wh-it strong{color:#fff;font-weight:600}
-.wh.js .wh-list{display:grid;min-height:120px;align-items:center}
-.wh.js .wh-it{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .45s,transform .6s var(--ease),visibility 0s .45s}
-.wh.js .wh-it.on{opacity:1;visibility:visible;transform:none;transition-delay:.12s,.12s,0s}
-.wh-btn.btn{width:min(100%,var(--btn-w));min-width:0;margin-top:14px;white-space:normal}
+.wh-cue{display:none}
+.wh.js .wh-cue{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;
+  color:#e4d8cf;font:600 14px/1.2 var(--text)}
+.wh-cue span{width:16px;height:24px;border:1px solid currentColor;border-radius:8px;display:grid;place-items:start center;padding-top:5px}
+.wh-cue span::after{content:"";width:3px;height:6px;border-radius:3px;background:currentColor}
 
-/* закрепление сцены (класс pin ставит whales.js, если сцена влезает в окно) */
-.wh.pin .wh-run{height:calc(var(--vhl,100vh)*1.85)}
-.wh.pin .wh-stage{position:sticky;top:var(--hb);height:var(--vhs);display:grid;align-items:center;padding-top:32px;padding-bottom:32px}
+.wh.pin .wh-run{height:calc(var(--vhs) + clamp(1620px,315vh,3140px))}
+.wh.pin .wh-stage{position:sticky;top:var(--hb);height:var(--vhs);display:grid;align-items:center;padding-block:26px}
 
-@media (max-width:1180px){
-  .wh-sub{font-size:17px}
-  .wh-n{font-size:52px}
-  .wh-it{grid-template-columns:70px 1fr}
-  .wh-it p{font-size:17px}
-}
-@media (max-width:720px){
-  .wh-stage{padding:72px var(--m) 80px}
-  .wh-h.h2{font-size:min(10.2vw,42px)}
-  .wh-sub{margin-top:14px;font-size:15.5px}
-  .wh-it{grid-template-columns:52px 1fr;gap:10px;padding:12px 0}
-  .wh-n{font-size:40px}
-  .wh-it p{font-size:15.5px}
-  .wh.js .wh-list{min-height:112px}
-  .wh-pic{margin:16px auto 0}
-  .wh-btn.btn{width:100%}
-  .wh.pin .wh-stage{padding-top:12px;padding-bottom:12px}
-}
-
-@media (min-width:560px){
-  .vm-compact .wh-in{max-width:760px;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
-  .vm-compact :is(.wh-h,.wh-sub,.wh-btn){grid-column:1/-1;justify-self:center}
-  .vm-compact .wh-h.h2{font-size:clamp(30px,5vw,48px)}
-  .vm-compact .wh-pic{width:min(100%,var(--wh-width,360px));margin:0 auto}
-  .vm-compact .wh-sub{max-width:52em;margin:0;font-size:14px;line-height:1.35}
-  .vm-compact .wh-list,.vm-compact .wh-btn.btn{margin-top:0}
-  .vm-compact .wh-it{grid-template-columns:44px minmax(0,1fr);gap:8px;padding:4px 0}
-  .vm-compact .wh-it p{font-size:14px;line-height:1.4}
-  .vm-compact .wh-n{font-size:34px}
-  .vm-compact .wh.js .wh-list{min-height:0}
-  .vm-compact .wh.pin .wh-stage{padding-block:12px}
-}
-
-@media (prefers-reduced-motion:reduce){
-  .wh .wh-img::after{display:none}
+@media (max-width:720px), (max-height:680px){
+  .wh-h.h2{font-size:clamp(30px,min(9.8vw,5.8vh),44px)}
+  .wh-copy,.wh-pic,.wh.js .wh-cue{margin-top:10px}
+  .wh.pin .wh-stage{padding-block:10px}
 }

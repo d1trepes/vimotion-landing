@@ -6,7 +6,7 @@
    Вау-момент (scripts/faq.js): Валентин поднимается из плашки, когда блок доезжает до экрана.
    При prefers-reduced-motion Валентин стоит на месте, вопросы открываются без анимации. */
 
-.faq{--sk:-10deg;padding:144px var(--m) 152px}
+.faq{--sk:-10deg;padding:clamp(64px,9vh,100px) var(--m) clamp(62px,8vh,92px)}
 .faq-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:80px;align-items:start}
 
 /* плашка с Валентином */
@@ -48,7 +48,6 @@
 .faq-a p{position:relative;max-width:32em;padding:0 34px 30px 40px;transform:skewX(calc(var(--sk)*-1));font:400 18px/1.5 var(--text);color:rgba(246,238,230,.72)}
 
 @media (max-width:1180px){
-  .faq{padding:120px var(--m) 128px}
   .faq-in{gap:48px}
   .faq-pl{padding:40px 32px 36px}
   .faq-b{font-size:19px;padding:24px 28px}
@@ -59,7 +58,7 @@
   .faq-card{position:static;margin:0 auto;width:100%}
 }
 @media (max-width:720px){
-  .faq{--sk:-6deg;padding:88px var(--m) 96px}
+  .faq{--sk:-6deg;padding:64px var(--m) 60px}
   .faq-in{gap:44px}
   .faq-fig{width:86%}
   .faq-pl{padding:34px 22px 24px}

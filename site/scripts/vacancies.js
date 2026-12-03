@@ -1,16 +1,16 @@
 /* Блок 7. Вакансии: круговой веер
-   Сцена закреплена (sticky). Прогресс скролла по .vc-run плавно (инерция + предел скорости) раскрывает веер:
+   Веер раскрывается при входе коллажа в окно:
    сначала проявляется центральная вакансия, потом из колоды за ней по кругу (по часовой, от верха)
-   разъезжаются остальные карточки с лёгким «доездом», на месте каждая встаёт в свой наклон. Дальше пауза.
+   разъезжаются остальные карточки с лёгким «доездом», на месте каждая встаёт в свой наклон.
    На десктопе доска мягко наклоняется за курсором (объём за счёт разных слоёв глубины карточек).
    При prefers-reduced-motion скрипт не запускается: веер раскрыт в разметке. */
 (function(){
   'use strict';
   var sec=document.getElementById('vacancies');
   if(!sec||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var run=sec.querySelector('.vc-run'),stage=sec.querySelector('.vc-stage'),board=sec.querySelector('.vc-board');
+  var stage=sec.querySelector('.vc-stage'),board=sec.querySelector('.vc-board');
   var cards=[].slice.call(sec.querySelectorAll('.vc-c'));
-  if(!run||!board)return;
+  if(!board)return;
   var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 
   function cl(v){return v<0?0:v>1?1:v}
@@ -47,8 +47,8 @@
   }
 
   function target(){
-    var r=run.getBoundingClientRect(),vh=window.vmVH||innerHeight,a=vh*.85,len=a+r.height-vh;
-    return len>0?cl((a-r.top)/len/.8):1; /* веер раскрыт к 80% пути, дальше пауза */
+    var r=board.getBoundingClientRect(),vh=window.vmVH||innerHeight;
+    return cl((vh-r.top)/(vh*.45));
   }
 
   /* наклон за курсором */
@@ -64,8 +64,8 @@
   var q=0,goal=0,raf=0,last=0;
   function tick(now){
     var dt=Math.min(64,now-(last||now));last=now;
-    var k=1-Math.pow(1-.09,dt/16.7),step=(goal-q)*k,vmax=.8*dt/1000;
-    q+=Math.max(-vmax,Math.min(vmax,step));
+    var k=1-Math.pow(1-.24,dt/16.7);
+    q+=(goal-q)*k;
     if(Math.abs(goal-q)<.0005)q=goal;
     var kt=1-Math.pow(1-.07,dt/16.7);
     tx+=(gy*-5-tx)*kt;ty+=(gx*7-ty)*kt;

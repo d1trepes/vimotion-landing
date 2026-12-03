@@ -5,19 +5,23 @@
    за ней тянется красная подсветка, текущий уровень красный, пройденные чёрные, следующие бледные.
    Без JS и при prefers-reduced-motion: финальное состояние (5-я передача, всё видно). */
 
-.gb{padding:112px var(--m) 0}
+.gb{padding:clamp(64px,10vh,100px) var(--m) 0}
 .gb-h span{display:block}
 .gb-h .hl{display:inline-block}
 .gb-sub{max-width:700px;margin:24px auto 0;text-align:center;font:400 20px/1.5 var(--text);color:var(--muted);text-wrap:balance}
 
 /* Сцена закрепляется, только когда кулиса и подписи помещаются в окно. */
+.gb-unit{margin:0;text-align:center;font:900 clamp(22px,min(3.35vw,5.1vh),42px)/1.04 var(--cond);color:var(--ink);text-wrap:balance}
 .gb-run{position:relative;margin-top:24px}
-.gb-stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center}
-.gb.pin .gb-run{height:calc(var(--vhl,100vh)*3.8)}
+.gb-stage{--unit-row:clamp(34px,6.6vh,62px);display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:var(--unit-row) auto;place-items:center}
+.gb.js .gb-unit{opacity:0;transform:translateY(4px);transition:opacity .32s ease,transform .32s ease}
+.gb.js.is-moving .gb-unit{opacity:1;transform:none}
+.gb.pin .gb-run{height:calc(var(--vhl,100vh)*2.45)}
 .gb.pin .gb-stage{position:sticky;top:var(--hb);height:var(--vhs)}
 
-.gb-board{--row:150px;position:relative;width:min(1000px,100%);padding:var(--row) 0}
-.gb.pin .gb-board{width:min(1000px,100%,calc((var(--vhs) - 2*var(--row) - 16px)*1.7768))}
+.gb-board{--row:156px;position:relative;width:min(1000px,100%);padding:var(--row) 0}
+.gb.pin .gb-board{width:min(1000px,100%,calc((var(--vhs) - 2*var(--row) - var(--unit-row) - 12px)*1.7768))}
 .gb-plate{position:relative;width:100%;min-width:0;aspect-ratio:1672/941;overflow:clip}
 .gb-gate{width:100%;height:auto;
   -webkit-mask:linear-gradient(90deg,transparent,#000 4.5%,#000 95.5%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);
@@ -53,34 +57,39 @@
 .gb-d{margin-top:12px;font:600 17px/1.35 var(--display);color:var(--ink);text-wrap:balance}
 .gb-l:nth-child(5) .gb-a{color:var(--red)}
 /* с JS: следующие бледные, текущий красный */
-.gb.pin .gb-l{opacity:.5}
+.gb.pin .gb-l{opacity:.69}
 .gb.pin .gb-l.on{opacity:1}
 .gb.js .gb-l:nth-child(5) .gb-a{color:var(--ink)}
 .gb.js .gb-l.cur .gb-a{color:var(--red)}
 
 @media (max-width:1180px){
-  .gb-board{--row:136px}
+  .gb-board{--row:146px}
   .gb-a{font-size:44px}.gb-d{font-size:16px}
 }
-/* телефон и узкий планшет: кулиса на всю ширину, уровни списком под ней */
-@media (max-width:760px){
-  .gb{padding-top:72px}
+@media (min-width:761px) and (max-height:690px){
+  .gb.pin .gb-board{--row:108px}
+  .gb.pin .gb-a{font-size:35px}
+  .gb.pin .gb-p{margin-top:6px}
+  .gb.pin .gb-d{margin-top:6px;font-size:15px;line-height:1.18}
+}
+/* На узких экранах прокручивается список, а кулиса остаётся над ним до конца списка. */
+@media (max-width:900px){
+  .gb{padding-top:clamp(42px,6vw,58px);padding-bottom:30px}
   .gb-h span{display:inline}
-  .gb-sub{font-size:16px;margin-top:18px}
-  .gb-run{margin-top:8px}
-  .gb.pin .gb-run{height:calc(var(--vhl,100vh)*3.2)}
-  .gb-board,.gb.pin .gb-board{width:min(100%,540px);padding:0;display:flex;flex-direction:column;gap:22px}
+  .gb-sub{font-size:16px;margin-top:14px}
+  .gb-run{margin-top:24px}
+  .gb-unit{font-size:clamp(22px,5.6vw,32px)}
+  .gb.js .gb-unit{opacity:1;transform:none}
+  .gb-stage{grid-template-rows:auto auto;row-gap:12px}
+  .gb-board{width:min(100%,540px);padding:0;display:flex;flex-direction:column;gap:18px}
   .gb-plate{order:-1}
+  .gb.js .gb-plate{position:sticky;top:var(--hb);z-index:4;background:var(--cream)}
   .gb-lv{display:grid;gap:14px}
   .gb-l{position:static;width:auto;height:auto;transform:none;text-align:left;padding:0!important;
-    display:grid;grid-template-columns:min(36vw,142px) minmax(0,1fr);column-gap:14px;align-items:baseline}
-  .gb-a{font-size:31px}
+    display:grid;grid-template-columns:clamp(116px,33vw,150px) minmax(0,1fr);column-gap:14px;align-items:baseline}
+  .gb-a{font-size:clamp(24px,6.8vw,34px)}
   .gb-p{grid-column:1;margin-top:5px;font-size:10px}
   .gb-d{grid-column:2;grid-row:1/3;margin:0;font-size:15px;text-wrap:pretty}
 }
 
-@media (prefers-reduced-motion:reduce){
-  .gb-run{margin-top:56px}
-}
-.gb{padding-bottom:40px}
-@media (prefers-reduced-motion:reduce){.gb{padding-bottom:128px}}
+.gb{padding-bottom:clamp(30px,5vw,40px)}

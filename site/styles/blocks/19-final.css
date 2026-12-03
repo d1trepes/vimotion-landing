@@ -6,7 +6,7 @@
    только окрашивается, ширина и положение не меняются.
    При prefers-reduced-motion всё стоит на месте, без въезда, волны и блика. */
 
-.hero~.fn,.fn{--sk:-10deg;position:relative;overflow:hidden;color:var(--on-red);padding:144px var(--m) 152px;text-align:center;
+.hero~.fn,.fn{--sk:-10deg;position:relative;overflow:hidden;color:var(--on-red);padding:clamp(62px,9vh,100px) var(--m) clamp(62px,8vh,88px);text-align:center;
   background:#131313 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .fn-in{max-width:1240px;margin:0 auto}
 .fn-h.h2{color:var(--on-red);max-width:13em;margin:0 auto}
@@ -46,14 +46,13 @@
 
 @media (min-width:1441px){.fn-row{height:460px}}
 @media (max-width:1180px){
-  .hero~.fn,.fn{padding:120px var(--m) 128px}
   .fn-row{height:340px;margin:56px 20px 0;gap:10px}
   .fn-it{--iw:280px}
   .fn-q span{font-size:110px}
   .fn-sub{margin-top:52px}
 }
 @media (max-width:720px){
-  .hero~.fn,.fn{--sk:-6deg;padding:88px var(--m) 96px}
+  .hero~.fn,.fn{--sk:-6deg;padding:64px var(--m) 60px}
   .fn-h.h2{font-size:min(10.2vw,42px)}
   .fn-row{height:300px;margin:40px 9px 0;gap:6px}
   .fn-it{--iw:170px}
