@@ -10,8 +10,9 @@
     window.vmLive=noop;return;
   }
   var mobile=root.classList.contains('vm-touch');
-  var warm=root.classList.contains('vm-pre-lock')&&!root.classList.contains('vm-low-data');
-  var deferred=!warm&&(mobile||!root.classList.contains('is-loading')||root.classList.contains('vm-pre-lock'));
+  var full=root.classList.contains('vm-pre-lock');
+  var warm=full&&!root.classList.contains('vm-low-data');
+  var deferred=!warm&&(mobile||!root.classList.contains('is-loading')||full);
 
   /* ---------- WebGL ---------- */
   var gl,hLoc,pxLoc,wrLoc,tex,wmImg,wOK=false,glOK=false;
@@ -82,7 +83,7 @@
   video.className='live-source';video.setAttribute('aria-hidden','true');
   video.muted=true;video.defaultMuted=true;video.setAttribute('muted','');
   video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
-  video.loop=true;video.preload='auto';
+  video.loop=true;video.preload=full?'metadata':'auto';
 
   var mq=matchMedia('(max-width:720px)'),cur='';
   function setSrc(){
@@ -90,7 +91,7 @@
     var s=(mobile||mq.matches?'media/valentin-live-m.mp4':'media/valentin-live.mp4')+'?v=20261117j';
     if(s===cur)return;
     if(!video.parentNode)pt.appendChild(video);
-    cur=s;video.src=s;video.load();
+    cur=s;video.src=s;
   }
 
   function draw(){
@@ -169,19 +170,23 @@
   function resizeSource(){if(!dead&&cur){setSrc();sync()}}
   if(mq.addEventListener)mq.addEventListener('change',resizeSource);else if(mq.addListener)mq.addListener(resizeSource);
 
+  function prime(){
+    if(!warm||started||dead||!visible||covered)return;
+    if(!glOK&&!prepareRenderer()){dead=true;return}
+    setSrc();
+    var priming=video.play();
+    if(priming&&priming.catch)priming.catch(function(){});
+  }
   if(deferred){
     if(poster){poster.addEventListener('load',queue,{once:true});poster.addEventListener('error',queue,{once:true})}
     queue();
-  }else if(prepareRenderer()){
-    setSrc();
-    if(warm&&mobile){
-      var priming=video.play();
-      if(priming&&priming.catch)priming.catch(function(){});
-    }
-  }else dead=true;
+  }else if(!full){
+    if(prepareRenderer())setSrc();else dead=true;
+  }
   window.vmLive={
     video:video,
     start:start,
+    prime:prime,
     relayout:function(){rectDirty=true;if(video.paused)draw()},
     /* hero sticky: когда блок 2 закрыл его целиком, он всё ещё «на экране» для IntersectionObserver */
     cover:function(c){if(covered!==c){covered=c;sync();queue()}}

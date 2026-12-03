@@ -40,32 +40,26 @@
 document.addEventListener('error',function(event){
   var img=event.target;
   if(!(img instanceof HTMLImageElement)||img.dataset.retried||!img.src)return;
-  var url=new URL(img.src);
+  var url=new URL(img.currentSrc||img.src);
   if(url.origin!==location.origin||url.pathname.indexOf('/img/')<0)return;
   img.dataset.retried='1';
+  if(img.parentElement.tagName==='PICTURE')img.parentElement.querySelectorAll('source').forEach(function(source){source.removeAttribute('srcset')});
   img.removeAttribute('srcset');
   url.searchParams.set('retry','1');
   img.src=url.href;
 },true);
 </script>
 <link rel="icon" href="data:,">
+<noscript><style>img[data-img-src]{display:none}</style></noscript>
 <script>
   /* На телефоне, слабой сети и на десктопе заставку снимает анимация или аварийный таймер. */
   (function(){
     if(location.hash||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     var page=document.documentElement;
     page.classList.add('is-loading','vm-pre-lock');
-    var deadline=setTimeout(function(){page.classList.remove('is-loading','is-leaving','vm-pre-lock')},4400);
-    document.addEventListener('vm:open',function(){clearTimeout(deadline)},{once:true});
+    setTimeout(function(){page.classList.remove('is-loading','is-leaving','vm-pre-lock')},4200);
   })();
 </script>
-<link rel="preload" href="fonts/fira-xc-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" type="image/webp" media="(max-width:450px)" href="img/wordmark-800.webp?v=20261117z6" fetchpriority="high">
-<link rel="preload" as="image" type="image/webp" media="(min-width:451px)" href="img/wordmark.webp" fetchpriority="high" imagesrcset="img/wordmark-800.webp?v=20261117z6 800w, img/wordmark-1100.webp?v=20261117z6 1100w, img/wordmark.webp 1600w" imagesizes="(max-width:720px) calc(100vw - 32px), (max-width:1180px) calc(100vw - 64px), calc(100vw - 112px)">
-<link rel="preload" as="image" type="image/webp" media="(max-width:520px)" href="img/valentin-poster-744.webp?v=20261202a" fetchpriority="high">
-<link rel="preload" as="image" type="image/webp" media="(min-width:521px)" href="img/valentin-poster.webp?v=20261202a" imagesrcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" imagesizes="(max-width:720px) 96vw, (max-width:1180px) 52vw, 48vw" fetchpriority="high">
 <!-- build:css -->
 <link rel="stylesheet" href="styles/fonts.css?v=20261121a">
 <link rel="stylesheet" href="styles/tokens.css?v=20261121a">
@@ -90,6 +84,13 @@ document.addEventListener('error',function(event){
 <link rel="stylesheet" href="styles/blocks/19-final.css?v=20261121a">
 <link rel="stylesheet" href="styles/blocks/20-footer.css?v=20261121a">
 <!-- /build:css -->
+<link rel="preload" href="fonts/fira-xc-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" media="(max-width:450px)" href="img/wordmark-800.webp?v=20261117z6" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(min-width:451px)" fetchpriority="high" imagesrcset="img/wordmark-800.webp?v=20261117z6 800w, img/wordmark-1100.webp?v=20261117z6 1100w, img/wordmark.webp 1600w" imagesizes="(max-width:720px) calc(100vw - 32px), (max-width:1180px) calc(100vw - 64px), calc(100vw - 112px)">
+<link rel="preload" as="image" type="image/webp" media="(max-width:520px)" href="img/valentin-poster-744.webp?v=20261202a" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" media="(min-width:521px)" imagesrcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" imagesizes="(max-width:720px) 96vw, (max-width:1180px) 52vw, 48vw" fetchpriority="high">
 <!-- build:js -->
 <script src="scripts/menu.js?v=20261121a" defer></script>
 <script src="scripts/live-photo.js?v=20261121a" defer></script>
@@ -174,13 +175,13 @@ document.addEventListener('error',function(event){
 <section class="ppl" id="people" aria-labelledby="ppl-h">
   <h2 class="h2" id="ppl-h">Это уже сделали люди <span class="hl">без опыта</span></h2>
   <ul class="ppl-row">
-    <li class="pc"><a href="cases.html#case-alena"><span class="ph"><img src="img/people/alena.webp?v=20261203" srcset="img/people/alena-260.webp?v=20261203 260w, img/people/alena.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Алёна" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></span><span class="nm">Алёна</span><span class="cp"><span>$3.000 в месяц</span> <span>с ребёнком на руках</span></span></a></li>
-    <li class="pc"><a href="cases.html#case-ivan"><span class="ph"><img src="img/people/ivan.webp?v=20261203" srcset="img/people/ivan-260.webp?v=20261203 260w, img/people/ivan.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Иван" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></span><span class="nm">Иван</span><span class="cp"><span>С подработок</span> <span>на $2.000 в месяц</span></span></a></li>
-    <li class="pc"><a href="cases.html#case-veronika"><span class="ph"><img src="img/people/veronika.webp?v=20261203" srcset="img/people/veronika-260.webp?v=20261203 260w, img/people/veronika.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Вероника" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></span><span class="nm">Вероника</span><span class="cp"><span>С мебельного</span> <span>производства к $4.000+</span></span></a></li>
-    <li class="pc"><a href="cases.html#case-artem"><span class="ph"><img src="img/people/artem.webp?v=20261203" srcset="img/people/artem-260.webp?v=20261203 260w, img/people/artem.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Артём" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></span><span class="nm">Артём</span><span class="cp"><span>С нуля до 8 YouTube-</span><span>каналов на монетизации</span></span></a></li>
-    <li class="pc"><a href="cases.html#case-gaiduk"><span class="ph"><img src="img/people/gaiduk.webp?v=20261203" srcset="img/people/gaiduk-260.webp?v=20261203 260w, img/people/gaiduk.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Иван" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></span><span class="nm">Иван</span><span class="cp"><span>От оператора</span> <span>до $12.000+</span></span></a></li>
-    <li class="pc"><a href="cases.html#case-nastya"><span class="ph"><img src="img/people/nastya.webp?v=20261203" srcset="img/people/nastya-260.webp?v=20261203 260w, img/people/nastya.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Настя" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></span><span class="nm">Настя</span><span class="cp"><span>Бариста, $500</span> <span>ещё на обучении</span></span></a></li>
-    <li class="pc pc-2"><a href="cases.html#case-angelina-ostap"><span class="ph"><img src="img/people/angelina.webp?v=20261203" srcset="img/people/angelina-260.webp?v=20261203 260w, img/people/angelina.webp?v=20261203 480w" alt="Ангелина" width="480" height="640" sizes="(max-width:720px) 22vw, 12vw" loading="lazy" fetchpriority="low" decoding="async"><img src="img/people/ostap-portrait.webp" srcset="img/people/ostap-portrait-260.webp 260w, img/people/ostap-portrait.webp 480w" alt="Остап" width="480" height="640" sizes="(max-width:720px) 22vw, 12vw" loading="lazy" fetchpriority="low" decoding="async"></span><span class="nm">Ангелина и Остап</span><span class="cp"><span>$1.200</span> <span>за 10 дней</span></span></a></li>
+    <li class="pc"><a href="cases.html#case-alena"><span class="ph"><img data-img-src="img/people/alena.webp?v=20261203" data-img-srcset="img/people/alena-260.webp?v=20261203 260w, img/people/alena.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Алёна" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/people/alena.webp?v=20261203" srcset="img/people/alena-260.webp?v=20261203 260w, img/people/alena.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Алёна" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></noscript></span><span class="nm">Алёна</span><span class="cp"><span>$3.000 в месяц</span> <span>с ребёнком на руках</span></span></a></li>
+    <li class="pc"><a href="cases.html#case-ivan"><span class="ph"><img data-img-src="img/people/ivan.webp?v=20261203" data-img-srcset="img/people/ivan-260.webp?v=20261203 260w, img/people/ivan.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Иван" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/people/ivan.webp?v=20261203" srcset="img/people/ivan-260.webp?v=20261203 260w, img/people/ivan.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Иван" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></noscript></span><span class="nm">Иван</span><span class="cp"><span>С подработок</span> <span>на $2.000 в месяц</span></span></a></li>
+    <li class="pc"><a href="cases.html#case-veronika"><span class="ph"><img data-img-src="img/people/veronika.webp?v=20261203" data-img-srcset="img/people/veronika-260.webp?v=20261203 260w, img/people/veronika.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Вероника" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/people/veronika.webp?v=20261203" srcset="img/people/veronika-260.webp?v=20261203 260w, img/people/veronika.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Вероника" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></noscript></span><span class="nm">Вероника</span><span class="cp"><span>С мебельного</span> <span>производства к $4.000+</span></span></a></li>
+    <li class="pc"><a href="cases.html#case-artem"><span class="ph"><img data-img-src="img/people/artem.webp?v=20261203" data-img-srcset="img/people/artem-260.webp?v=20261203 260w, img/people/artem.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Артём" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/people/artem.webp?v=20261203" srcset="img/people/artem-260.webp?v=20261203 260w, img/people/artem.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Артём" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></noscript></span><span class="nm">Артём</span><span class="cp"><span>С нуля до 8 YouTube-</span><span>каналов на монетизации</span></span></a></li>
+    <li class="pc"><a href="cases.html#case-gaiduk"><span class="ph"><img data-img-src="img/people/gaiduk.webp?v=20261203" data-img-srcset="img/people/gaiduk-260.webp?v=20261203 260w, img/people/gaiduk.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Иван" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/people/gaiduk.webp?v=20261203" srcset="img/people/gaiduk-260.webp?v=20261203 260w, img/people/gaiduk.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Иван" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></noscript></span><span class="nm">Иван</span><span class="cp"><span>От оператора</span> <span>до $12.000+</span></span></a></li>
+    <li class="pc"><a href="cases.html#case-nastya"><span class="ph"><img data-img-src="img/people/nastya.webp?v=20261203" data-img-srcset="img/people/nastya-260.webp?v=20261203 260w, img/people/nastya.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Настя" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/people/nastya.webp?v=20261203" srcset="img/people/nastya-260.webp?v=20261203 260w, img/people/nastya.webp?v=20261203 480w" sizes="(max-width:720px) 46vw, (max-width:1340px) 22vw, 12vw" alt="Настя" width="480" height="640" loading="lazy" fetchpriority="low" decoding="async"></noscript></span><span class="nm">Настя</span><span class="cp"><span>Бариста, $500</span> <span>ещё на обучении</span></span></a></li>
+    <li class="pc pc-2"><a href="cases.html#case-angelina-ostap"><span class="ph"><img data-img-src="img/people/angelina.webp?v=20261203" data-img-srcset="img/people/angelina-260.webp?v=20261203 260w, img/people/angelina.webp?v=20261203 480w" alt="Ангелина" width="480" height="640" sizes="(max-width:720px) 22vw, 12vw" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/people/angelina.webp?v=20261203" srcset="img/people/angelina-260.webp?v=20261203 260w, img/people/angelina.webp?v=20261203 480w" alt="Ангелина" width="480" height="640" sizes="(max-width:720px) 22vw, 12vw" loading="lazy" fetchpriority="low" decoding="async"></noscript><img data-img-src="img/people/ostap-portrait.webp" data-img-srcset="img/people/ostap-portrait-260.webp 260w, img/people/ostap-portrait.webp 480w" alt="Остап" width="480" height="640" sizes="(max-width:720px) 22vw, 12vw" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/people/ostap-portrait.webp" srcset="img/people/ostap-portrait-260.webp 260w, img/people/ostap-portrait.webp 480w" alt="Остап" width="480" height="640" sizes="(max-width:720px) 22vw, 12vw" loading="lazy" fetchpriority="low" decoding="async"></noscript></span><span class="nm">Ангелина и Остап</span><span class="cp"><span>$1.200</span> <span>за 10 дней</span></span></a></li>
   </ul>
   <div class="acts ppl-acts"><a class="btn" href="cases.html"><span class="bt">Смотреть все кейсы</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a></div>
 </section>
@@ -191,7 +192,7 @@ document.addEventListener('error',function(event){
     <h2 class="h2 les-h" id="les-h">Мои <span class="hl">7 лет</span> в контенте в одном уроке</h2>
     <p class="les-sub">Куда идти новичку, за что платят и где взять первого клиента, если нет ни опыта, ни&nbsp;портфолио</p>
     <div class="les-frame"><div class="les-arrows" aria-hidden="true"><span class="les-arrow les-arrow-left"><svg viewBox="0 0 56 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c16-6 28 13 47 13m-11-8 12 8-13 7"/></svg></span><span class="les-arrow les-arrow-right"><svg viewBox="0 0 56 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9c16-6 28 13 47 13m-11-8 12 8-13 7"/></svg></span></div><div class="les-card" id="les-card" data-src="https://vi-motion.pro/assets/video/vsl.mp4">
-      <img class="les-cover" src="img/lesson/cover-1200.webp?v=2" srcset="img/lesson/cover-800.webp?v=2 800w, img/lesson/cover-1200.webp?v=2 1200w, img/lesson/cover-1672.webp?v=2 1672w" sizes="(max-width:720px) calc(100vw - 44px), (max-width:1030px) calc(100vw - 84px), 940px" alt="" width="1672" height="941" loading="lazy" decoding="async">
+      <img class="les-cover" src="img/lesson/cover-1200.webp?v=2" srcset="img/lesson/cover-800.webp?v=2 800w, img/lesson/cover-1200.webp?v=2 1200w, img/lesson/cover-1672.webp?v=2 1672w" sizes="(max-width:720px) calc(100vw - 44px), (max-width:1030px) calc(100vw - 84px), 940px" alt="" width="1672" height="941" loading="lazy" fetchpriority="low" decoding="async">
       <button class="les-play" type="button" aria-label="Смотреть видеоурок Валентина"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="9.4,7.95 16.4,12 9.4,16.05" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
     </div></div>
     <div class="acts les-acts"><a class="btn btn-o" href="#how"><span class="bt">Как устроена программа</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a><a class="btn btn-red" href="https://vi-motion.pro/quiz/"><span class="bt">Хочу на разбор</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a></div>
@@ -216,21 +217,21 @@ document.addEventListener('error',function(event){
   <div class="story">
     <div class="board" id="board">
       <figure class="story-pin story-pin-1">
-        <img src="img/story/pc-sh-960.webp?v=20261202a" srcset="img/story/pc-sh-480.webp?v=20261202a 580w, img/story/pc-sh-960.webp?v=20261202a 1160w" sizes="(max-width:720px) 53vw, (max-width:900px) 340px, 32vw" alt="Компьютер Мамы в Орше" width="1160" height="920" loading="lazy" decoding="async">
+        <img src="img/story/pc-sh-960.webp?v=20261202a" srcset="img/story/pc-sh-480.webp?v=20261202a 580w, img/story/pc-sh-960.webp?v=20261202a 1160w" sizes="(max-width:720px) 53vw, (max-width:900px) 340px, 32vw" alt="Компьютер Мамы в Орше" width="1160" height="920" loading="lazy" fetchpriority="low" decoding="async">
         <figcaption>Компьютер Мамы в Орше</figcaption>
       </figure>
       <figure class="story-pin story-pin-2">
-        <img src="img/story/me-sh-960.webp?v=20261202a" srcset="img/story/me-sh-480.webp?v=20261202a 580w, img/story/me-sh-960.webp?v=20261202a 1160w" sizes="(max-width:720px) 53vw, (max-width:900px) 340px, 32vw" alt="Валентин в начале пути" width="1160" height="1160" loading="lazy" decoding="async">
+        <img src="img/story/me-sh-960.webp?v=20261202a" srcset="img/story/me-sh-480.webp?v=20261202a 580w, img/story/me-sh-960.webp?v=20261202a 1160w" sizes="(max-width:720px) 53vw, (max-width:900px) 340px, 32vw" alt="Валентин в начале пути" width="1160" height="1160" loading="lazy" fetchpriority="low" decoding="async">
         <figcaption>Так я выглядел, <span>когда начинал</span></figcaption>
       </figure>
       <figure class="story-pin story-pin-new story-pin-3">
         <img class="story-pin-decor" src="img/story/retro-portrait.webp" alt="" width="561" height="701" loading="lazy">
-        <div class="story-pin-window"><img src="img/author/btn-480.webp?v=20261203" srcset="img/author/btn-480.webp?v=20261203 480w, img/author/btn.webp?v=20261203 720w" sizes="(max-width:720px) 44vw, 310px" alt="Серебряная кнопка YouTube" width="720" height="1280" loading="lazy" decoding="async"></div>
+        <div class="story-pin-window"><img src="img/author/btn-480.webp?v=20261203" srcset="img/author/btn-480.webp?v=20261203 480w, img/author/btn.webp?v=20261203 720w" sizes="(max-width:720px) 44vw, 310px" alt="Серебряная кнопка YouTube" width="720" height="1280" loading="lazy" fetchpriority="low" decoding="async"></div>
         <figcaption>Серебряная кнопка через год</figcaption>
       </figure>
       <figure class="story-pin story-pin-new story-pin-4">
         <img class="story-pin-decor" src="img/story/retro-portrait.webp" alt="" width="561" height="701" loading="lazy">
-        <div class="story-pin-window"><img src="img/author/car-480.webp?v=20261203" srcset="img/author/car-480.webp?v=20261203 480w, img/author/car.webp?v=20261203 720w" sizes="(max-width:720px) 44vw, 310px" alt="Валентин с Мамой у подаренной машины" width="720" height="1280" loading="lazy" decoding="async"></div>
+        <div class="story-pin-window"><img src="img/author/car-480.webp?v=20261203" srcset="img/author/car-480.webp?v=20261203 480w, img/author/car.webp?v=20261203 720w" sizes="(max-width:720px) 44vw, 310px" alt="Валентин с Мамой у подаренной машины" width="720" height="1280" loading="lazy" fetchpriority="low" decoding="async"></div>
         <figcaption>Машина, которую я подарил Маме</figcaption>
       </figure>
     </div>
@@ -243,7 +244,7 @@ document.addEventListener('error',function(event){
 
 <!-- Блок 5. Без блогерства -->
 <section class="nob" id="nobl" data-hdr="dark" aria-labelledby="nob-h">
-  <div class="nob-wm" aria-hidden="true"><img src="img/wordmark-1100.webp?v=20261117z6" alt="" width="1600" height="471" loading="lazy" decoding="async"></div>
+  <div class="nob-wm" aria-hidden="true"><img src="img/wordmark-1100.webp?v=20261117z6" alt="" width="1600" height="471" loading="lazy" fetchpriority="low" decoding="async"></div>
   <div class="nob-in">
     <h2 class="h2 nob-h" id="nob-h" data-free-wrap>Не нужно светить <span class="hl">лицом</span> и собирать миллионы подписчиков</h2>
     <ol class="nob-st">
@@ -263,12 +264,12 @@ document.addEventListener('error',function(event){
       <h3 class="gb-unit">Потенциальный доход с одного клиента</h3>
       <div class="gb-board">
         <div class="gb-plate">
-          <img class="gb-gate" src="img/gear/gate-1100.webp?v=20261202a" srcset="img/gear/gate-760.webp?v=20261202a 760w, img/gear/gate-1100.webp?v=20261202a 1100w, img/gear/gate-1672.webp?v=20261202a 1672w" sizes="(max-width:760px) 100vw, min(1000px, 90vw)" alt="" width="1672" height="941" loading="lazy" decoding="async">
+          <img class="gb-gate" src="img/gear/gate-1100.webp?v=20261202a" srcset="img/gear/gate-760.webp?v=20261202a 760w, img/gear/gate-1100.webp?v=20261202a 1100w, img/gear/gate-1672.webp?v=20261202a 1672w" sizes="(max-width:760px) 100vw, min(1000px, 90vw)" alt="" width="1672" height="941" loading="lazy" fetchpriority="low" decoding="async">
           <svg class="gb-trail" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true">
             <path class="gl" d="M303.5 234V684V461H828V234V684V461H1351V234"/>
             <path class="co" d="M303.5 234V684V461H828V234V684V461H1351V234"/>
           </svg>
-          <img class="gb-knob" src="img/gear/knob-160.webp?v=20261202a" srcset="img/gear/knob-160.webp?v=20261202a 160w, img/gear/knob-256.webp?v=20261202a 256w" sizes="80px" alt="" width="256" height="256" loading="lazy" decoding="async">
+          <img class="gb-knob" src="img/gear/knob-160.webp?v=20261202a" srcset="img/gear/knob-160.webp?v=20261202a 160w, img/gear/knob-256.webp?v=20261202a 256w" sizes="80px" alt="" width="256" height="256" loading="lazy" fetchpriority="low" decoding="async">
         </div>
         <ol class="gb-lv">
           <li class="gb-l t" style="--x:18.15%"><span class="gb-a">$10</span><span class="gb-p">за ролик</span><span class="gb-d">Склеиваешь то, что прислали</span></li>
@@ -293,19 +294,19 @@ document.addEventListener('error',function(event){
       <div class="vc-area">
       <div class="vc-board">
         <ul class="vc-cards">
-          <li class="vc-c" style="--x:49;--y:15;--w:28;--r:2deg;--rx:0deg;--ry:0deg;--z:2"><img src="img/vac/v04.webp?v=20261203" srcset="img/vac/v04-400.webp?v=20261203 400w, img/vac/v04.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: контент-креатор, 40 000-300 000 ₽ в месяц" width="720" height="222" loading="lazy" decoding="async"></li>
-          <li class="vc-c vc-mob" style="--x:22;--y:17;--w:27;--r:-4deg;--rx:4deg;--ry:12deg;--z:3;--mx:32;--my:18;--mw:64;--mr:-4deg"><img src="img/vac/v01.webp?v=20261203" srcset="img/vac/v01-400.webp?v=20261203 400w, img/vac/v01.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: UGC-креатор, до 400 000 ₽ в месяц" width="720" height="301" loading="lazy" decoding="async"></li>
-          <li class="vc-c vc-mob" style="--x:77;--y:17;--w:24;--r:4deg;--rx:5deg;--ry:-12deg;--z:3;--mx:72;--my:22;--mw:54;--mr:4deg"><img src="img/vac/v08.webp?v=20261203" srcset="img/vac/v08-400.webp?v=20261203 400w, img/vac/v08.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Пост в Threads: ищу монтажёра для рилс сразу для двух аккаунтов" width="720" height="432" loading="lazy" decoding="async"></li>
-          <li class="vc-c vc-mob" style="--x:20;--y:40;--w:27;--r:-3deg;--rx:0deg;--ry:0deg;--z:5;--mx:25;--my:32;--mw:54;--mr:-3deg"><img src="img/vac/v06.webp?v=20261203" srcset="img/vac/v06-400.webp?v=20261203 400w, img/vac/v06.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Пост в Threads: ищу начинающего монтажёра к себе в команду" width="720" height="281" loading="lazy" decoding="async"></li>
-          <li class="vc-c" style="--x:81;--y:42;--w:26;--r:3deg;--rx:3deg;--ry:-13deg;--z:5"><img src="img/vac/v07.webp?v=20261203" srcset="img/vac/v07-400.webp?v=20261203 400w, img/vac/v07.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: Content Creator, до 2 250 $ в месяц" width="720" height="299" loading="lazy" decoding="async"></li>
-          <li class="vc-c vc-mob" style="--x:19;--y:64;--w:26;--r:-2deg;--rx:-3deg;--ry:12deg;--z:6;--mx:74;--my:71;--mw:54;--mr:-3deg"><img src="img/vac/v14.webp?v=20261203" srcset="img/vac/v14-400.webp?v=20261203 400w, img/vac/v14.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: контент-креатор, от 60 000 ₽ в месяц" width="720" height="308" loading="lazy" decoding="async"></li>
-          <li class="vc-c" style="--x:82;--y:60;--w:27;--r:2deg;--rx:0deg;--ry:0deg;--z:6"><img src="img/vac/v09.webp?v=20261203" srcset="img/vac/v09-400.webp?v=20261203 400w, img/vac/v09.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Пост в Threads: ищу монтажёра для рилсиков" width="720" height="155" loading="lazy" decoding="async"></li>
-          <li class="vc-c" style="--x:9;--y:82;--w:16;--r:-5deg;--rx:0deg;--ry:0deg;--z:4"><img src="img/vac/v12.webp?v=20261203" srcset="img/vac/v12-400.webp?v=20261203 400w, img/vac/v12.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия в Telegram: видеомонтажёр для YouTube-канала" width="720" height="626" loading="lazy" decoding="async"></li>
-          <li class="vc-c vc-mob" style="--x:31;--y:83;--w:25;--r:3deg;--rx:-5deg;--ry:9deg;--z:7;--mx:28;--my:76;--mw:58;--mr:3deg"><img src="img/vac/v02.webp?v=20261203" srcset="img/vac/v02-400.webp?v=20261203 400w, img/vac/v02.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: UGC-креатор, 1 500-6 000 Br в месяц" width="720" height="362" loading="lazy" decoding="async"></li>
-          <li class="vc-c" style="--x:51;--y:79;--w:21;--r:-2deg;--rx:0deg;--ry:0deg;--z:8"><img src="img/vac/v11.webp?v=20261203" srcset="img/vac/v11-400.webp?v=20261203 400w, img/vac/v11.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Пост в Threads: ищу контент-мейкера для артиста" width="720" height="502" loading="lazy" decoding="async"></li>
-          <li class="vc-c vc-mob" style="--x:70;--y:79;--w:27;--r:-3deg;--rx:-4deg;--ry:-9deg;--z:7;--mx:60;--my:89;--mw:62;--mr:2deg"><img src="img/vac/v03.webp?v=20261203" srcset="img/vac/v03-400.webp?v=20261203 400w, img/vac/v03.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: контент-креатор Reels и TikTok, 30 000-100 000 ₽ в месяц" width="720" height="262" loading="lazy" decoding="async"></li>
-          <li class="vc-c" style="--x:91;--y:81;--w:16;--r:4deg;--rx:0deg;--ry:0deg;--z:4"><img src="img/vac/v15.webp?v=20261203" srcset="img/vac/v15-400.webp?v=20261203 400w, img/vac/v15.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия в Telegram: сценарист коротких вертикальных видео" width="720" height="640" loading="lazy" decoding="async"></li>
-          <li class="vc-c vc-mob vc-main" style="--x:50;--y:46;--w:37;--r:-1deg;--rx:5deg;--ry:-7deg;--z:10;--mx:50;--my:48;--mw:90;--mr:-1deg"><img src="img/vac/v05.webp?v=20261203" srcset="img/vac/v05.webp?v=20261203 720w, img/vac/v05-1240.webp?v=20261203 1240w" sizes="(max-width:720px) 90vw, min(492px, 37vw)" alt="Вакансия: контент-креатор, от 100 000 ₽ в месяц, без опыта" width="1240" height="639" loading="lazy" decoding="async"></li>
+          <li class="vc-c" style="--x:49;--y:15;--w:28;--r:2deg;--rx:0deg;--ry:0deg;--z:2"><img src="img/vac/v04.webp?v=20261203" srcset="img/vac/v04-400.webp?v=20261203 400w, img/vac/v04.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: контент-креатор, 40 000-300 000 ₽ в месяц" width="720" height="222" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c vc-mob" style="--x:22;--y:17;--w:27;--r:-4deg;--rx:4deg;--ry:12deg;--z:3;--mx:32;--my:18;--mw:64;--mr:-4deg"><img src="img/vac/v01.webp?v=20261203" srcset="img/vac/v01-400.webp?v=20261203 400w, img/vac/v01.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: UGC-креатор, до 400 000 ₽ в месяц" width="720" height="301" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c vc-mob" style="--x:77;--y:17;--w:24;--r:4deg;--rx:5deg;--ry:-12deg;--z:3;--mx:72;--my:22;--mw:54;--mr:4deg"><img src="img/vac/v08.webp?v=20261203" srcset="img/vac/v08-400.webp?v=20261203 400w, img/vac/v08.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Пост в Threads: ищу монтажёра для рилс сразу для двух аккаунтов" width="720" height="432" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c vc-mob" style="--x:20;--y:40;--w:27;--r:-3deg;--rx:0deg;--ry:0deg;--z:5;--mx:25;--my:32;--mw:54;--mr:-3deg"><img src="img/vac/v06.webp?v=20261203" srcset="img/vac/v06-400.webp?v=20261203 400w, img/vac/v06.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Пост в Threads: ищу начинающего монтажёра к себе в команду" width="720" height="281" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c" style="--x:81;--y:42;--w:26;--r:3deg;--rx:3deg;--ry:-13deg;--z:5"><img src="img/vac/v07.webp?v=20261203" srcset="img/vac/v07-400.webp?v=20261203 400w, img/vac/v07.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: Content Creator, до 2 250 $ в месяц" width="720" height="299" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c vc-mob" style="--x:19;--y:64;--w:26;--r:-2deg;--rx:-3deg;--ry:12deg;--z:6;--mx:74;--my:71;--mw:54;--mr:-3deg"><img src="img/vac/v14.webp?v=20261203" srcset="img/vac/v14-400.webp?v=20261203 400w, img/vac/v14.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: контент-креатор, от 60 000 ₽ в месяц" width="720" height="308" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c" style="--x:82;--y:60;--w:27;--r:2deg;--rx:0deg;--ry:0deg;--z:6"><img src="img/vac/v09.webp?v=20261203" srcset="img/vac/v09-400.webp?v=20261203 400w, img/vac/v09.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Пост в Threads: ищу монтажёра для рилсиков" width="720" height="155" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c" style="--x:9;--y:82;--w:16;--r:-5deg;--rx:0deg;--ry:0deg;--z:4"><img src="img/vac/v12.webp?v=20261203" srcset="img/vac/v12-400.webp?v=20261203 400w, img/vac/v12.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия в Telegram: видеомонтажёр для YouTube-канала" width="720" height="626" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c vc-mob" style="--x:31;--y:83;--w:25;--r:3deg;--rx:-5deg;--ry:9deg;--z:7;--mx:28;--my:76;--mw:58;--mr:3deg"><img src="img/vac/v02.webp?v=20261203" srcset="img/vac/v02-400.webp?v=20261203 400w, img/vac/v02.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: UGC-креатор, 1 500-6 000 Br в месяц" width="720" height="362" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c" style="--x:51;--y:79;--w:21;--r:-2deg;--rx:0deg;--ry:0deg;--z:8"><img src="img/vac/v11.webp?v=20261203" srcset="img/vac/v11-400.webp?v=20261203 400w, img/vac/v11.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Пост в Threads: ищу контент-мейкера для артиста" width="720" height="502" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c vc-mob" style="--x:70;--y:79;--w:27;--r:-3deg;--rx:-4deg;--ry:-9deg;--z:7;--mx:60;--my:89;--mw:62;--mr:2deg"><img src="img/vac/v03.webp?v=20261203" srcset="img/vac/v03-400.webp?v=20261203 400w, img/vac/v03.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия: контент-креатор Reels и TikTok, 30 000-100 000 ₽ в месяц" width="720" height="262" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c" style="--x:91;--y:81;--w:16;--r:4deg;--rx:0deg;--ry:0deg;--z:4"><img src="img/vac/v15.webp?v=20261203" srcset="img/vac/v15-400.webp?v=20261203 400w, img/vac/v15.webp?v=20261203 720w" sizes="(max-width:720px) 60vw, 26vw" alt="Вакансия в Telegram: сценарист коротких вертикальных видео" width="720" height="640" loading="lazy" fetchpriority="low" decoding="async"></li>
+          <li class="vc-c vc-mob vc-main" style="--x:50;--y:46;--w:37;--r:-1deg;--rx:5deg;--ry:-7deg;--z:10;--mx:50;--my:48;--mw:90;--mr:-1deg"><img src="img/vac/v05.webp?v=20261203" srcset="img/vac/v05.webp?v=20261203 720w, img/vac/v05-1240.webp?v=20261203 1240w" sizes="(max-width:720px) 90vw, min(492px, 37vw)" alt="Вакансия: контент-креатор, от 100 000 ₽ в месяц, без опыта" width="1240" height="639" loading="lazy" fetchpriority="low" decoding="async"></li>
         </ul>
       </div>
       </div>
@@ -328,7 +329,7 @@ document.addEventListener('error',function(event){
           </ol>
         </div>
         <div class="wh-pic">
-          <div class="wh-img"><img src="img/whales/whales-1100.webp?v=20261121a" srcset="img/whales/whales-760.webp?v=20261120k 760w, img/whales/whales-1100.webp?v=20261120k 1100w" sizes="(min-width:560px) and (max-height:660px) 360px, min(100vw, 760px)" width="1100" height="585" alt="Три кита ViMotion в красных гоночных комбинезонах" loading="lazy" decoding="async"></div>
+          <div class="wh-img"><img src="img/whales/whales-1100.webp?v=20261121a" srcset="img/whales/whales-760.webp?v=20261120k 760w, img/whales/whales-1100.webp?v=20261120k 1100w" sizes="(min-width:560px) and (max-height:660px) 360px, min(100vw, 760px)" width="1100" height="585" alt="Три кита ViMotion в красных гоночных комбинезонах" loading="lazy" fetchpriority="low" decoding="async"></div>
         </div>
         <p class="wh-cue"><span aria-hidden="true"></span>Прокрути вниз</p>
       </div>
@@ -526,7 +527,7 @@ document.addEventListener('error',function(event){
       <div class="mn-line" aria-hidden="true"><i></i></div>
       <span class="mn-pt mn-p1" aria-hidden="true"><b>$1.000</b><i class="mn-dot"></i></span>
       <span class="mn-pt mn-p3" aria-hidden="true"><b>$3.000</b><i class="mn-flag"></i></span>
-      <div class="mn-car"><img src="img/mentor/team-racers-full.webp" width="403" height="620" alt="" loading="lazy" decoding="async"></div>
+      <div class="mn-car"><img src="img/mentor/team-racers-full.webp" width="403" height="620" alt="" loading="lazy" fetchpriority="low" decoding="async"></div>
     </div>
   </div>
 </section>
@@ -539,7 +540,7 @@ document.addEventListener('error',function(event){
     <ul class="st-list">
       <li class="st-it" id="alena" style="--i:0">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-alena" aria-label="Алёна">
-          <span class="st-sk"><img src="img/stories/alena-600.webp?v=20261203" srcset="img/stories/alena-400.webp?v=20261203 400w, img/stories/alena-600.webp?v=20261203 600w, img/stories/alena-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Алёна" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img data-img-src="img/stories/alena-600.webp?v=20261203" data-img-srcset="img/stories/alena-400.webp?v=20261203 400w, img/stories/alena-600.webp?v=20261203 600w, img/stories/alena-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Алёна" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/stories/alena-600.webp?v=20261203" srcset="img/stories/alena-400.webp?v=20261203 400w, img/stories/alena-600.webp?v=20261203 600w, img/stories/alena-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Алёна" loading="lazy" fetchpriority="low" decoding="async"></noscript></span>
           <span class="st-vn" aria-hidden="true">Алёна</span>
         </button>
         <div class="st-pl" id="st-p-alena"><div class="st-pl-in">
@@ -549,7 +550,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="ivan" style="--i:1">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-ivan" aria-label="Иван">
-          <span class="st-sk"><img src="img/stories/ivan-600.webp?v=20261203" srcset="img/stories/ivan-400.webp?v=20261203 400w, img/stories/ivan-600.webp?v=20261203 600w, img/stories/ivan-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Иван" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img data-img-src="img/stories/ivan-600.webp?v=20261203" data-img-srcset="img/stories/ivan-400.webp?v=20261203 400w, img/stories/ivan-600.webp?v=20261203 600w, img/stories/ivan-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Иван" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/stories/ivan-600.webp?v=20261203" srcset="img/stories/ivan-400.webp?v=20261203 400w, img/stories/ivan-600.webp?v=20261203 600w, img/stories/ivan-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Иван" loading="lazy" fetchpriority="low" decoding="async"></noscript></span>
           <span class="st-vn" aria-hidden="true">Иван</span>
         </button>
         <div class="st-pl" id="st-p-ivan"><div class="st-pl-in">
@@ -559,7 +560,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="veronika" style="--i:2">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-veronika" aria-label="Вероника">
-          <span class="st-sk"><img src="img/stories/veronika-600.webp?v=20261203" srcset="img/stories/veronika-400.webp?v=20261203 400w, img/stories/veronika-600.webp?v=20261203 600w, img/stories/veronika-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Вероника" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img data-img-src="img/stories/veronika-600.webp?v=20261203" data-img-srcset="img/stories/veronika-400.webp?v=20261203 400w, img/stories/veronika-600.webp?v=20261203 600w, img/stories/veronika-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Вероника" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/stories/veronika-600.webp?v=20261203" srcset="img/stories/veronika-400.webp?v=20261203 400w, img/stories/veronika-600.webp?v=20261203 600w, img/stories/veronika-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Вероника" loading="lazy" fetchpriority="low" decoding="async"></noscript></span>
           <span class="st-vn" aria-hidden="true">Вероника</span>
         </button>
         <div class="st-pl" id="st-p-veronika"><div class="st-pl-in">
@@ -569,7 +570,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="gaiduk" style="--i:3">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-gaiduk" aria-label="Иван">
-          <span class="st-sk"><img src="img/stories/gaiduk-600.webp?v=20261203" srcset="img/stories/gaiduk-400.webp?v=20261203 400w, img/stories/gaiduk-600.webp?v=20261203 600w, img/stories/gaiduk-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Иван" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img data-img-src="img/stories/gaiduk-600.webp?v=20261203" data-img-srcset="img/stories/gaiduk-400.webp?v=20261203 400w, img/stories/gaiduk-600.webp?v=20261203 600w, img/stories/gaiduk-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Иван" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/stories/gaiduk-600.webp?v=20261203" srcset="img/stories/gaiduk-400.webp?v=20261203 400w, img/stories/gaiduk-600.webp?v=20261203 600w, img/stories/gaiduk-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Иван" loading="lazy" fetchpriority="low" decoding="async"></noscript></span>
           <span class="st-vn" aria-hidden="true">Иван</span>
         </button>
         <div class="st-pl" id="st-p-gaiduk"><div class="st-pl-in">
@@ -579,7 +580,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="nariman" style="--i:4">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-nariman" aria-label="Нариман">
-          <span class="st-sk"><img src="img/stories/nariman-600.webp?v=20261203" srcset="img/stories/nariman-400.webp?v=20261203 400w, img/stories/nariman-600.webp?v=20261203 600w, img/stories/nariman-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Нариман" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img data-img-src="img/stories/nariman-600.webp?v=20261203" data-img-srcset="img/stories/nariman-400.webp?v=20261203 400w, img/stories/nariman-600.webp?v=20261203 600w, img/stories/nariman-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Нариман" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/stories/nariman-600.webp?v=20261203" srcset="img/stories/nariman-400.webp?v=20261203 400w, img/stories/nariman-600.webp?v=20261203 600w, img/stories/nariman-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Нариман" loading="lazy" fetchpriority="low" decoding="async"></noscript></span>
           <span class="st-vn" aria-hidden="true">Нариман</span>
         </button>
         <div class="st-pl" id="st-p-nariman"><div class="st-pl-in">
@@ -589,7 +590,7 @@ document.addEventListener('error',function(event){
       </li>
       <li class="st-it" id="nastya" style="--i:5">
         <button class="st-b" type="button" aria-expanded="false" aria-controls="st-p-nastya" aria-label="Настя">
-          <span class="st-sk"><img src="img/stories/nastya-600.webp?v=20261203" srcset="img/stories/nastya-400.webp?v=20261203 400w, img/stories/nastya-600.webp?v=20261203 600w, img/stories/nastya-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Настя" loading="lazy" decoding="async"></span>
+          <span class="st-sk"><img data-img-src="img/stories/nastya-600.webp?v=20261203" data-img-srcset="img/stories/nastya-400.webp?v=20261203 400w, img/stories/nastya-600.webp?v=20261203 600w, img/stories/nastya-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Настя" loading="lazy" fetchpriority="low" decoding="async"><noscript><img src="img/stories/nastya-600.webp?v=20261203" srcset="img/stories/nastya-400.webp?v=20261203 400w, img/stories/nastya-600.webp?v=20261203 600w, img/stories/nastya-900.webp?v=20261203 900w" sizes="(max-width:550px) calc(92vw - 64px), (max-width:900px) 440px, (max-width:1180px) 405px, 470px" width="900" height="1200" alt="Настя" loading="lazy" fetchpriority="low" decoding="async"></noscript></span>
           <span class="st-vn" aria-hidden="true">Настя</span>
         </button>
         <div class="st-pl" id="st-p-nastya"><div class="st-pl-in">
@@ -614,18 +615,18 @@ document.addEventListener('error',function(event){
     </div>
     <div class="au-deck" role="group" aria-roledescription="карусель" aria-label="Факты о Валентине" tabindex="0">
       <div class="au-tilt">
-        <figure class="au-card" data-pos="0"><img src="img/author/me.webp?v=20261203" srcset="img/author/me-480.webp?v=20261203 480w, img/author/me.webp?v=20261203 720w, img/author/me-940.webp?v=20261203 940w" sizes="(max-width:720px) 72vw, (max-width:1180px) 320px, 380px" width="720" height="1280" alt="Валентин" loading="lazy" decoding="async"><span class="au-wm" aria-hidden="true"></span></figure>
-        <figure class="au-card" data-pos="1"><img src="img/author/btn.webp?v=20261203" srcset="img/author/btn-480.webp?v=20261203 480w, img/author/btn.webp?v=20261203 720w, img/author/btn-940.webp?v=20261203 940w" sizes="(max-width:720px) 72vw, (max-width:1180px) 320px, 380px" width="720" height="1280" alt="" loading="lazy" decoding="async"><div class="au-cap"><b>15 лет</b><span>серебряная кнопка YouTube, начинал на&nbsp;мамином&nbsp;компьютере<br>в&nbsp;Орше</span></div></figure>
-        <figure class="au-card" data-pos="2"><img src="img/author/car.webp?v=20261203" srcset="img/author/car-480.webp?v=20261203 480w, img/author/car.webp?v=20261203 720w, img/author/car-940.webp?v=20261203 940w" sizes="(max-width:720px) 72vw, (max-width:1180px) 320px, 380px" width="720" height="1280" alt="" loading="lazy" decoding="async"><div class="au-cap"><b>Машина маме</b><span>всё, что у меня есть, заработано одним навыком</span></div></figure>
+        <figure class="au-card" data-pos="0"><img src="img/author/me.webp?v=20261203" srcset="img/author/me-480.webp?v=20261203 480w, img/author/me.webp?v=20261203 720w, img/author/me-940.webp?v=20261203 940w" sizes="(max-width:720px) 72vw, (max-width:1180px) 320px, 380px" width="720" height="1280" alt="Валентин" loading="lazy" fetchpriority="low" decoding="async"><span class="au-wm" aria-hidden="true"></span></figure>
+        <figure class="au-card" data-pos="1"><img src="img/author/btn.webp?v=20261203" srcset="img/author/btn-480.webp?v=20261203 480w, img/author/btn.webp?v=20261203 720w, img/author/btn-940.webp?v=20261203 940w" sizes="(max-width:720px) 72vw, (max-width:1180px) 320px, 380px" width="720" height="1280" alt="" loading="lazy" fetchpriority="low" decoding="async"><div class="au-cap"><b>15 лет</b><span>серебряная кнопка YouTube, начинал на&nbsp;мамином&nbsp;компьютере<br>в&nbsp;Орше</span></div></figure>
+        <figure class="au-card" data-pos="2"><img src="img/author/car.webp?v=20261203" srcset="img/author/car-480.webp?v=20261203 480w, img/author/car.webp?v=20261203 720w, img/author/car-940.webp?v=20261203 940w" sizes="(max-width:720px) 72vw, (max-width:1180px) 320px, 380px" width="720" height="1280" alt="" loading="lazy" fetchpriority="low" decoding="async"><div class="au-cap"><b>Машина маме</b><span>всё, что у меня есть, заработано одним навыком</span></div></figure>
         <figure class="au-card au-gag" data-pos="3">
-          <img src="img/author/gag-team-restored.webp" width="900" height="722" alt="" loading="lazy" decoding="async">
+          <img src="img/author/gag-team-restored.webp" width="900" height="722" alt="" loading="lazy" fetchpriority="low" decoding="async">
           <figcaption class="au-gag-cap">
             <b>G-AGENCY</b>
             <span class="au-gag-names">Иван Гайдук и Валентин Сушнёв</span>
             <span class="au-gag-note">300+ роликов за год для крупных экспертов</span>
           </figcaption>
         </figure>
-        <figure class="au-card" data-pos="4"><img src="img/author/stage.webp?v=20261203" srcset="img/author/stage-480.webp?v=20261203 480w, img/author/stage.webp?v=20261203 720w, img/author/stage-940.webp?v=20261203 940w" sizes="(max-width:720px) 72vw, (max-width:1180px) 320px, 380px" width="720" height="1280" alt="" loading="lazy" decoding="async"><div class="au-cap"><b>500 человек</b><span>в зале на моих выступлениях о контенте</span></div></figure>
+        <figure class="au-card" data-pos="4"><img src="img/author/stage.webp?v=20261203" srcset="img/author/stage-480.webp?v=20261203 480w, img/author/stage.webp?v=20261203 720w, img/author/stage-940.webp?v=20261203 940w" sizes="(max-width:720px) 72vw, (max-width:1180px) 320px, 380px" width="720" height="1280" alt="" loading="lazy" fetchpriority="low" decoding="async"><div class="au-cap"><b>500 человек</b><span>в зале на моих выступлениях о контенте</span></div></figure>
         <div class="au-bars" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
       </div>
     </div>
@@ -753,7 +754,7 @@ document.addEventListener('error',function(event){
 <section class="faq" id="faq" aria-labelledby="faq-h">
   <div class="faq-in">
     <div class="faq-card">
-      <div class="faq-fig"><img src="img/valentin-poster-744.webp?v=20261202a" srcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" sizes="(max-width:720px) 84vw, 400px" width="1104" height="1024" alt="Валентин" loading="lazy" decoding="async"></div>
+      <div class="faq-fig"><img src="img/valentin-poster-744.webp?v=20261202a" srcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" sizes="(max-width:720px) 84vw, 400px" width="1104" height="1024" alt="Валентин" loading="lazy" fetchpriority="low" decoding="async"></div>
       <div class="faq-pl">
         <h2 class="h2 faq-h" id="faq-h">Остались <span class="hl">вопросы?</span></h2>
         <a class="btn" href="quiz/"><span class="bt">Заполнить анкету</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>

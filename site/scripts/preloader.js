@@ -47,10 +47,10 @@
   function fontsReady(){
     if(!document.fonts)return Promise.resolve();
     return Promise.all([
-      document.fonts.load('900 1em "Fira XC"'),
-      document.fonts.load('700 1em "Inter Tight"'),
-      document.fonts.load('400 1em "Inter"')
-    ]).catch(function(){}).then(function(){return document.fonts.ready});
+      document.fonts.load('900 1em "Fira XC"','400+ лет'),
+      document.fonts.load('800 1em "Inter Tight"','Стань $2.000'),
+      document.fonts.load('400 1em "Inter"','Снимаешь')
+    ]).catch(function(){});
   }
   /* Ждём только первый кадр в пределах общего таймера загрузки. */
   function firstFrame(){
@@ -64,16 +64,20 @@
       v.addEventListener('error',function(){res()},{once:true});
     });
   }
+  var full=root.classList.contains('vm-pre-lock');
   var tasks=[
     fontsReady(),
     imgReady(document.querySelector('.pt img')),
-    imgReady(document.querySelector('.wm img')),
-    firstFrame()
+    imgReady(document.querySelector('.wm img'))
   ];
+  if(!full)tasks.push(firstFrame());
   var done=0,ready=false;
   tasks.forEach(function(p){p.then(function(){done++})});
-  Promise.all(tasks).then(function(){ready=true});
-  setTimeout(function(){ready=true},2500);
+  Promise.all(tasks).then(function(){
+    ready=true;
+    if(full&&root.classList.contains('is-loading')&&window.vmLive&&window.vmLive.prime)window.vmLive.prime();
+  });
+  setTimeout(function(){ready=true},full?1700:2500);
 
   /* ---------- стрелка ---------- */
   var T=1700,t0=null,last=0,p=0,settled=null;

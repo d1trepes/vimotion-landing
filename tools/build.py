@@ -49,7 +49,7 @@ open(os.path.join(ROOT, 'styles/site.css'), 'w', encoding='utf-8').write(css)
 open(os.path.join(ROOT, 'scripts/site.js'), 'w', encoding='utf-8').write(js)
 hv = hashlib.md5((css + js).encode()).hexdigest()[:8]
 html = src.replace(m_css.group(0), '<link rel="stylesheet" href="styles/site.css?v=' + hv + '">')
-html = html.replace(m_js.group(0), '<script src="scripts/site.js?v=' + hv + '" defer></script>')
+html = html.replace(m_js.group(0), '<script src="scripts/site.js?v=' + hv + '" defer fetchpriority="high"></script>')
 html = html.replace('<!doctype html>\n', '<!doctype html>\n<!-- Собрано tools/build.py из index.src.html. Правки вносить в index.src.html и запускать сборку -->\n', 1)
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(html)
 print('site.css %d KB, site.js %d KB, v=%s' % (len(css) // 1024, len(js) // 1024, hv))

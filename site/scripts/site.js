@@ -106,8 +106,9 @@ try{
     window.vmLive=noop;return;
   }
   var mobile=root.classList.contains('vm-touch');
-  var warm=root.classList.contains('vm-pre-lock')&&!root.classList.contains('vm-low-data');
-  var deferred=!warm&&(mobile||!root.classList.contains('is-loading')||root.classList.contains('vm-pre-lock'));
+  var full=root.classList.contains('vm-pre-lock');
+  var warm=full&&!root.classList.contains('vm-low-data');
+  var deferred=!warm&&(mobile||!root.classList.contains('is-loading')||full);
 
   /* ---------- WebGL ---------- */
   var gl,hLoc,pxLoc,wrLoc,tex,wmImg,wOK=false,glOK=false;
@@ -178,7 +179,7 @@ try{
   video.className='live-source';video.setAttribute('aria-hidden','true');
   video.muted=true;video.defaultMuted=true;video.setAttribute('muted','');
   video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');
-  video.loop=true;video.preload='auto';
+  video.loop=true;video.preload=full?'metadata':'auto';
 
   var mq=matchMedia('(max-width:720px)'),cur='';
   function setSrc(){
@@ -186,7 +187,7 @@ try{
     var s=(mobile||mq.matches?'media/valentin-live-m.mp4':'media/valentin-live.mp4')+'?v=20261117j';
     if(s===cur)return;
     if(!video.parentNode)pt.appendChild(video);
-    cur=s;video.src=s;video.load();
+    cur=s;video.src=s;
   }
 
   function draw(){
@@ -265,19 +266,23 @@ try{
   function resizeSource(){if(!dead&&cur){setSrc();sync()}}
   if(mq.addEventListener)mq.addEventListener('change',resizeSource);else if(mq.addListener)mq.addListener(resizeSource);
 
+  function prime(){
+    if(!warm||started||dead||!visible||covered)return;
+    if(!glOK&&!prepareRenderer()){dead=true;return}
+    setSrc();
+    var priming=video.play();
+    if(priming&&priming.catch)priming.catch(function(){});
+  }
   if(deferred){
     if(poster){poster.addEventListener('load',queue,{once:true});poster.addEventListener('error',queue,{once:true})}
     queue();
-  }else if(prepareRenderer()){
-    setSrc();
-    if(warm&&mobile){
-      var priming=video.play();
-      if(priming&&priming.catch)priming.catch(function(){});
-    }
-  }else dead=true;
+  }else if(!full){
+    if(prepareRenderer())setSrc();else dead=true;
+  }
   window.vmLive={
     video:video,
     start:start,
+    prime:prime,
     relayout:function(){rectDirty=true;if(video.paused)draw()},
     /* hero sticky: когда блок 2 закрыл его целиком, он всё ещё «на экране» для IntersectionObserver */
     cover:function(c){if(covered!==c){covered=c;sync();queue()}}
@@ -367,22 +372,65 @@ try{
   [].forEach.call(document.querySelectorAll('.hero,main>section'),function(s){io.observe(s)});
 })();
 
-/* Догружаем портреты и коллажи заранее, в том числе во встроенных браузерах. */
+/* Фоновая догрузка картинок. Заполняем очередь по мере приближения снимков к экрану. */
 (function(){
   'use strict';
-  if(!('IntersectionObserver' in window))return;
-  var slow=document.documentElement.classList.contains('vm-low-data');
+  var root=document.documentElement,slow=root.classList.contains('vm-low-data');
+  var margin=Math.round(Math.min(slow?780:1200,(window.vmVH||innerHeight)*(slow?1:1.55)));
+  var pending=new Set(),active=0,limit=slow?2:3;
+  if(!('IntersectionObserver' in window)){
+    document.querySelectorAll('img[data-img-src]').forEach(activate);
+    return;
+  }
   var media=new IntersectionObserver(function(entries){
     entries.forEach(function(entry){
-      if(!entry.isIntersecting)return;
-      entry.target.querySelectorAll('img[loading="lazy"]').forEach(function(img){img.loading='eager'});
-      media.unobserve(entry.target);
+      if(entry.isIntersecting)pending.add(entry.target);
+      else pending.delete(entry.target);
     });
-  },{rootMargin:slow?'180px 0px':'360px 0px'});
-  document.querySelectorAll('#people,#vacancies,#stories,#author').forEach(function(section){media.observe(section)});
-})();
+    drain();
+  },{rootMargin:margin+'px 0px'});
 
-/* Фоновая догрузка картинок. В полной версии далёкие изображения остаются в native lazy loading. */
+  function drain(){
+    if(active>=limit||root.classList.contains('vm-pre-lock')||!pending.size)return;
+    var height=window.vmVH||innerHeight;
+    var nearest=Array.from(pending,function(img){
+      var box=img.getBoundingClientRect();
+      return {img:img,distance:Math.max(0,box.top-height,-box.bottom)};
+    }).sort(function(a,b){return a.distance-b.distance});
+    while(active<limit&&nearest.length){
+      var item=nearest.shift();
+      if(item.distance>margin)break;
+      pending.delete(item.img);media.unobserve(item.img);
+      if(!item.img.complete||!item.img.naturalWidth)load(item.img);
+    }
+  }
+  function activate(img){
+    if(!img.dataset.imgSrc)return;
+    if(img.dataset.imgSrcset)img.srcset=img.dataset.imgSrcset;
+    img.src=img.dataset.imgSrc;
+    delete img.dataset.imgSrc;
+    delete img.dataset.imgSrcset;
+  }
+  function load(img){
+    active++;
+    function done(){
+      img.removeEventListener('load',done);img.removeEventListener('error',done);
+      active--;drain();
+    }
+    img.addEventListener('load',done);img.addEventListener('error',done);
+    img.fetchPriority='auto';
+    activate(img);
+    img.loading='eager';
+  }
+  document.querySelectorAll('main img[loading="lazy"]').forEach(function(img){media.observe(img)});
+  if(root.classList.contains('vm-pre-lock')){
+    var release=new MutationObserver(function(){
+      if(root.classList.contains('vm-pre-lock'))return;
+      release.disconnect();drain();
+    });
+    release.observe(root,{attributes:true,attributeFilter:['class']});
+  }
+})();
 
 }catch(e){window.console&&console.error("scripts/perf.js",e)}
 /* scripts/hero-fit.js */
@@ -587,10 +635,10 @@ try{
   function fontsReady(){
     if(!document.fonts)return Promise.resolve();
     return Promise.all([
-      document.fonts.load('900 1em "Fira XC"'),
-      document.fonts.load('700 1em "Inter Tight"'),
-      document.fonts.load('400 1em "Inter"')
-    ]).catch(function(){}).then(function(){return document.fonts.ready});
+      document.fonts.load('900 1em "Fira XC"','400+ лет'),
+      document.fonts.load('800 1em "Inter Tight"','Стань $2.000'),
+      document.fonts.load('400 1em "Inter"','Снимаешь')
+    ]).catch(function(){});
   }
   /* Ждём только первый кадр в пределах общего таймера загрузки. */
   function firstFrame(){
@@ -604,16 +652,20 @@ try{
       v.addEventListener('error',function(){res()},{once:true});
     });
   }
+  var full=root.classList.contains('vm-pre-lock');
   var tasks=[
     fontsReady(),
     imgReady(document.querySelector('.pt img')),
-    imgReady(document.querySelector('.wm img')),
-    firstFrame()
+    imgReady(document.querySelector('.wm img'))
   ];
+  if(!full)tasks.push(firstFrame());
   var done=0,ready=false;
   tasks.forEach(function(p){p.then(function(){done++})});
-  Promise.all(tasks).then(function(){ready=true});
-  setTimeout(function(){ready=true},2500);
+  Promise.all(tasks).then(function(){
+    ready=true;
+    if(full&&root.classList.contains('is-loading')&&window.vmLive&&window.vmLive.prime)window.vmLive.prime();
+  });
+  setTimeout(function(){ready=true},full?1700:2500);
 
   /* ---------- стрелка ---------- */
   var T=1700,t0=null,last=0,p=0,settled=null;
@@ -771,7 +823,7 @@ try{
 /* Блок 3. Видео + бегущая строка
    1) Вау-момент: обложка при прокрутке вырастает с 88% до 100% (--p от 0 до 1).
       0, когда верх рамки у низа окна; 1, когда карточка поднялась на 45% высоты окна.
-   2) Плеер: видео грузится только по клику на play, обложка меняется на <video> с controls.
+   2) На десктопе готовим метаданные при подходе к уроку. Воспроизведение запускается по клику.
    При prefers-reduced-motion карточка сразу в полном размере. */
 (function(){
   'use strict';
@@ -779,24 +831,55 @@ try{
   if(!card)return;
 
   /* ---------- плеер ---------- */
-  var btn=card.querySelector('.les-play');
-  function play(){
-    if(card.classList.contains('is-on'))return;
+  var btn=card.querySelector('.les-play'),cover=card.querySelector('.les-cover'),player;
+  var frame=card.parentNode, inset=frame.parentNode, arrow=frame.querySelector('.les-arrow');
+  function restore(v,error){
+    if(v!==player)return;
+    var wasOpen=card.classList.contains('is-on');
+    console.warn('Не удалось загрузить видео урока',error);
+    v.remove();player=null;card.classList.remove('is-on');
+    if(wasOpen&&btn)btn.focus({preventScroll:true});
+  }
+  function prepare(){
+    if(player)return player;
     var v=document.createElement('video');
-    v.src=card.getAttribute('data-src');
-    v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');
+    v.preload='metadata';v.hidden=true;
     v.addEventListener('loadeddata',function(){v.classList.add('has-frame')},{once:true});
     v.addEventListener('error',function(){
-      v.remove();card.classList.remove('is-on');btn.focus({preventScroll:true});
+      restore(v,v.error&&(v.error.message||v.error.code));
     },{once:true});
-    card.appendChild(v);card.classList.add('is-on');
-    var p=v.play();if(p&&p.catch)p.catch(function(){});
+    player=v;card.appendChild(v);v.src=card.getAttribute('data-src');
+    return v;
+  }
+  function play(){
+    if(card.classList.contains('is-on'))return;
+    var v=prepare();
+    v.hidden=false;v.preload='auto';card.classList.add('is-on');
+    var p=v.play();
+    if(p&&p.catch)p.catch(function(error){
+      if(error.name==='NotAllowedError')return; // Доступна нативная кнопка воспроизведения.
+      if(!v.error&&error.name!=='AbortError')restore(v,error.message);
+    });
     v.focus({preventScroll:true});
   }
   if(btn)btn.addEventListener('click',play);
   card.addEventListener('click',function(e){if(e.target===card)play()});
 
-  var frame=card.parentNode, inset=frame.parentNode, arrow=frame.querySelector('.les-arrow');
+  var root=document.documentElement;
+  if('IntersectionObserver' in window&&matchMedia('(hover:hover) and (pointer:fine)').matches
+    &&!root.classList.contains('vm-touch')&&!root.classList.contains('vm-low-data')){
+    var nearby=new IntersectionObserver(function(entries){
+      if(player){nearby.disconnect();return}
+      if(!entries[0].isIntersecting||root.classList.contains('is-loading'))return;
+      if(!cover||cover.complete){nearby.disconnect();prepare();}
+    },{rootMargin:'640px 0px'});
+    function checkNearby(){nearby.unobserve(frame);nearby.observe(frame)}
+    nearby.observe(frame);
+    if(cover&&!cover.complete)cover.addEventListener('load',checkNearby,{once:true});
+    if(root.classList.contains('is-loading'))document.addEventListener('vm:open',checkNearby,{once:true});
+  }
+
   if(arrow){
     function fitArrows(){
       var left=frame.offsetLeft,right=inset.clientWidth-left-frame.offsetWidth;

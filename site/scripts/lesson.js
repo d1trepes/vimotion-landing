@@ -1,7 +1,7 @@
 /* Блок 3. Видео + бегущая строка
    1) Вау-момент: обложка при прокрутке вырастает с 88% до 100% (--p от 0 до 1).
       0, когда верх рамки у низа окна; 1, когда карточка поднялась на 45% высоты окна.
-   2) Плеер: видео грузится только по клику на play, обложка меняется на <video> с controls.
+   2) На десктопе готовим метаданные при подходе к уроку. Воспроизведение запускается по клику.
    При prefers-reduced-motion карточка сразу в полном размере. */
 (function(){
   'use strict';
@@ -9,24 +9,55 @@
   if(!card)return;
 
   /* ---------- плеер ---------- */
-  var btn=card.querySelector('.les-play');
-  function play(){
-    if(card.classList.contains('is-on'))return;
+  var btn=card.querySelector('.les-play'),cover=card.querySelector('.les-cover'),player;
+  var frame=card.parentNode, inset=frame.parentNode, arrow=frame.querySelector('.les-arrow');
+  function restore(v,error){
+    if(v!==player)return;
+    var wasOpen=card.classList.contains('is-on');
+    console.warn('Не удалось загрузить видео урока',error);
+    v.remove();player=null;card.classList.remove('is-on');
+    if(wasOpen&&btn)btn.focus({preventScroll:true});
+  }
+  function prepare(){
+    if(player)return player;
     var v=document.createElement('video');
-    v.src=card.getAttribute('data-src');
-    v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+    v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');
+    v.preload='metadata';v.hidden=true;
     v.addEventListener('loadeddata',function(){v.classList.add('has-frame')},{once:true});
     v.addEventListener('error',function(){
-      v.remove();card.classList.remove('is-on');btn.focus({preventScroll:true});
+      restore(v,v.error&&(v.error.message||v.error.code));
     },{once:true});
-    card.appendChild(v);card.classList.add('is-on');
-    var p=v.play();if(p&&p.catch)p.catch(function(){});
+    player=v;card.appendChild(v);v.src=card.getAttribute('data-src');
+    return v;
+  }
+  function play(){
+    if(card.classList.contains('is-on'))return;
+    var v=prepare();
+    v.hidden=false;v.preload='auto';card.classList.add('is-on');
+    var p=v.play();
+    if(p&&p.catch)p.catch(function(error){
+      if(error.name==='NotAllowedError')return; // Доступна нативная кнопка воспроизведения.
+      if(!v.error&&error.name!=='AbortError')restore(v,error.message);
+    });
     v.focus({preventScroll:true});
   }
   if(btn)btn.addEventListener('click',play);
   card.addEventListener('click',function(e){if(e.target===card)play()});
 
-  var frame=card.parentNode, inset=frame.parentNode, arrow=frame.querySelector('.les-arrow');
+  var root=document.documentElement;
+  if('IntersectionObserver' in window&&matchMedia('(hover:hover) and (pointer:fine)').matches
+    &&!root.classList.contains('vm-touch')&&!root.classList.contains('vm-low-data')){
+    var nearby=new IntersectionObserver(function(entries){
+      if(player){nearby.disconnect();return}
+      if(!entries[0].isIntersecting||root.classList.contains('is-loading'))return;
+      if(!cover||cover.complete){nearby.disconnect();prepare();}
+    },{rootMargin:'640px 0px'});
+    function checkNearby(){nearby.unobserve(frame);nearby.observe(frame)}
+    nearby.observe(frame);
+    if(cover&&!cover.complete)cover.addEventListener('load',checkNearby,{once:true});
+    if(root.classList.contains('is-loading'))document.addEventListener('vm:open',checkNearby,{once:true});
+  }
+
   if(arrow){
     function fitArrows(){
       var left=frame.offsetLeft,right=inset.clientWidth-left-frame.offsetWidth;

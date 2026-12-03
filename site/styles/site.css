@@ -53,6 +53,7 @@ main{background:var(--cream)}
 body{overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{display:block;max-width:100%;
   -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+img[data-img-src]{visibility:hidden}
 a,button{-webkit-tap-highlight-color:transparent}
 a[x-apple-data-detectors],a[href^="tel:"]{color:inherit!important;text-decoration:none!important;font:inherit!important}
 .is-off,.is-off *,.is-off ::before,.is-off ::after{animation-play-state:paused!important}
