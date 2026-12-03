@@ -60,7 +60,7 @@
 .rt-module:disabled .rt-open{visibility:hidden}
 .rt-module:enabled:hover .rt-mt b{text-decoration:underline;text-underline-offset:.18em}
 .rt-module:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.rt-open{font:600 16px/1.35 var(--display)}
+.rt-open{display:block;width:16px;height:16px;justify-self:end;margin-top:3px}
 .rt-tip{margin:14px auto 0;text-align:center;color:var(--muted);font:500 16px/1.4 var(--text)}
 .rt-mods li:last-child{border-bottom:0}
 .rt-mods li:last-child .rt-module{padding-bottom:0}
@@ -136,8 +136,8 @@ html:has(.rt-dialog[open]),body:has(.rt-dialog[open]){overflow:hidden}
   color:var(--on-red);background:var(--red) var(--wave);background-size:auto,28px 9px}
 .rt-dialog-label{font:700 12px/1.2 var(--display);text-transform:uppercase;letter-spacing:.1em}
 .rt-dialog-head h3{margin-top:5px;font:900 clamp(24px,5vw,41px)/1.04 var(--cond)}
-.rt-close{display:grid;place-items:center;width:42px;height:42px;border:1px solid currentColor;background:none;color:inherit;
-  font:500 28px/1 var(--text);cursor:pointer}
+.rt-close{display:grid;place-items:center;width:42px;height:42px;border:1px solid currentColor;background:none;color:inherit;padding:0;cursor:pointer}
+.rt-close svg{display:block;width:17px;height:17px}
 .rt-close:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .rt-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(13px,3vw,24px)}
 .rt-dialog-body ol{counter-reset:lesson;list-style:none}

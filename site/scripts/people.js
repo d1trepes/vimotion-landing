@@ -27,7 +27,7 @@
     }
   }
   function onScroll(){if(!tick)tick=requestAnimationFrame(cover)}
-  if(hero){addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);cover()}
+  if(hero){addEventListener('scroll',onScroll,{passive:true});addEventListener('vmviewport',onScroll);cover()}
 
   /* ---------- видоискатель ---------- */
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -104,7 +104,7 @@
   /* раскладка изменилась (окно, шрифты, картинки): рамку на место без анимации */
   var rz=0;
   function relayout(){cancelAnimationFrame(rz);rz=requestAnimationFrame(function(){place(true)})}
-  addEventListener('resize',relayout);
+  addEventListener('vmviewport',relayout);
   if(window.ResizeObserver)new ResizeObserver(relayout).observe(row);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
 })();

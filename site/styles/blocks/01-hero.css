@@ -1,8 +1,10 @@
 /* Первый экран по высоте окна. На широком экране две колонки обрамляют портрет. */
-:root{--hero-frame:min(calc(100vw - 2*var(--m)),225dvh)}
+:root{--hero-unit:1dvh;--hero-frame:min(calc(100vw - 2*var(--m)),calc(225 * var(--hero-unit)))}
+/* На сенсорном экране высота меняется при повороте, а не при движении панелей. */
+.vm-touch{--hero-unit:calc(var(--vhl,100svh) / 100)}
 .hdr{padding-inline:max(var(--m),calc((100vw - var(--hero-frame))/2),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
 .hero{position:relative;overflow:hidden;background:var(--cream)}
-.hero-in{width:var(--hero-frame);min-height:100dvh;margin:0 auto;padding-top:calc(var(--hb) + 5px);
+.hero-in{width:var(--hero-frame);min-height:calc(100 * var(--hero-unit));margin:0 auto;padding-top:calc(var(--hb) + 5px);
   display:grid;grid-template-rows:minmax(75px,1fr) auto}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:30;opacity:.08;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -86,49 +88,49 @@
 /* В первом ряду — слово и портрет, во втором — весь читаемый текст. На очень
    низком экране минимальная высота рядов позволяет прокрутить оффер целиком. */
 @media (max-width:740px){
-  .hero-in{height:100dvh;height:max(100dvh,calc(var(--hb) + 360px))}
+  .hero-in{height:calc(100 * var(--hero-unit));height:max(calc(100 * var(--hero-unit)),calc(var(--hb) + 360px))}
   .hero-info{width:min(100%,620px);margin-inline:auto}
 }
-@media (max-width:740px) and (max-height:520px){
-  .hero-info{gap:7px;padding-block:8px 9px}
-  .h1{font-size:clamp(21px,5.7vw,28px)}
-  .stats{padding-block:20px 8px}
+@media (max-width:740px){
+  .vm-low-hero .hero-info{gap:7px;padding-block:8px 9px}
+  .vm-low-hero .h1{font-size:clamp(21px,5.7vw,28px)}
+  .vm-low-hero .stats{padding-block:20px 8px}
 }
 
 /* Альбомная композиция. Размеры связаны с доступной шириной и высотой, а
    hero-fit.js уточняет оптические просветы по контуру исходного портрета. */
 @media (min-width:741px){
-  .hero-in{--visual-top:calc(var(--hb) + 7px);--visual-height:calc(100dvh - var(--visual-top));
+  .hero-in{--visual-top:calc(var(--hb) + 7px);--visual-height:calc(calc(100 * var(--hero-unit)) - var(--visual-top));
     --portrait-size:min(calc(var(--visual-height)*.99),calc(var(--hero-frame)*.60));
-    --hero-bottom:clamp(14px,5.1dvh,108px);height:100dvh;min-height:380px;
+    --hero-bottom:clamp(14px,calc(5.1 * var(--hero-unit)),108px);height:calc(100 * var(--hero-unit));min-height:380px;
     position:relative;display:block;padding:0}
   .hero-visual{position:absolute;inset:var(--visual-top) 0 0;overflow:visible}
   .wm{width:var(--hero-mark-width,min(100%,150cqh))}
   .pt{height:var(--hero-portrait-height,var(--portrait-size))}
   .hero-info{display:contents}
   .copy{position:absolute;z-index:4;left:0;bottom:var(--hero-bottom);width:min(39%,1440px)}
-  .h1{font-size:clamp(29px,min(calc(var(--hero-frame)*.032),6.25dvh),108px);line-height:1.04}
-  .sub{margin-top:clamp(12px,1.65dvh,29px);max-width:38ch;font-size:clamp(16px,min(1.43vw,3.0dvh),38px)}
+  .h1{font-size:clamp(29px,min(calc(var(--hero-frame)*.032),calc(6.25 * var(--hero-unit))),108px);line-height:1.04}
+  .sub{margin-top:clamp(12px,calc(1.65 * var(--hero-unit)),29px);max-width:38ch;font-size:clamp(16px,min(1.43vw,calc(3.0 * var(--hero-unit))),38px)}
   .stats{position:absolute;z-index:4;right:0;bottom:var(--hero-bottom);width:clamp(132px,12.5vw,420px);
-    padding:clamp(22px,3.4dvh,46px) clamp(10px,1.1vw,26px) clamp(10px,1.4dvh,25px)}
+    padding:clamp(22px,calc(3.4 * var(--hero-unit)),46px) clamp(10px,1.1vw,26px) clamp(10px,calc(1.4 * var(--hero-unit)),25px)}
   .hero-rec{font-size:clamp(10px,.83vw,19px)}
   .stat-list{grid-template-columns:1fr}
-  .stat{padding:clamp(5px,1.15dvh,21px) 0}
+  .stat{padding:clamp(5px,calc(1.15 * var(--hero-unit)),21px) 0}
   .stat:first-child{padding-top:0}
   .stat:last-child{padding-bottom:0}
   .stat+.stat{border-left:0;border-top:1px solid var(--line)}
-  .stat-num{font-size:clamp(33px,min(3.38vw,6.6dvh),110px)}
-  .stat-lbl{font-size:clamp(12px,min(1.01vw,2.25dvh),24px)}
+  .stat-num{font-size:clamp(33px,min(3.38vw,calc(6.6 * var(--hero-unit))),110px)}
+  .stat-lbl{font-size:clamp(12px,min(1.01vw,calc(2.25 * var(--hero-unit))),24px)}
 }
 
 @media (min-width:741px) and (max-width:1180px), (min-width:741px) and (max-aspect-ratio:13/10){
   .hero-in{--portrait-size:min(calc(var(--visual-height)*.94),calc(var(--hero-frame)*.99));
-    --hero-bottom:clamp(15px,calc(12dvh - 44px),135px)}
+    --hero-bottom:clamp(15px,calc(calc(12 * var(--hero-unit)) - 44px),135px)}
   .pt{left:var(--hero-portrait-x,77%)}
-  .hero-info{position:absolute;z-index:4;display:grid;gap:clamp(10px,1.5dvh,21px);
+  .hero-info{position:absolute;z-index:4;display:grid;gap:clamp(10px,calc(1.5 * var(--hero-unit)),21px);
     width:min(clamp(250px,40%,450px),100%);left:0;bottom:var(--hero-bottom);padding:0}
   .copy,.stats{position:relative;inset:auto;width:100%;container-type:inline-size}
-  .h1{font-size:clamp(27px,min(8.15cqi,5.6dvh),49px)}
+  .h1{font-size:clamp(27px,min(8.15cqi,calc(5.6 * var(--hero-unit))),49px)}
   .sub{margin-top:10px;font-size:clamp(15px,1.7vw,21px);line-height:1.3}
   .stats{padding:23px 4px 10px}
   .stat-list{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -138,16 +140,16 @@
   .stat-lbl{font-size:clamp(11px,4.35cqi,14px)}
 }
 @media (min-width:741px) and (max-aspect-ratio:9/10){
-  .hero-in{--hero-bottom:clamp(48px,calc(35dvh - 145px),275px);
+  .hero-in{--hero-bottom:clamp(48px,calc(calc(35 * var(--hero-unit)) - 145px),275px);
     --portrait-size:min(calc(var(--visual-height)*.94),calc(var(--hero-frame)*1.07))}
   .hero-info{width:min(37%,420px)}
   .h1{font-size:clamp(27px,3.8vw,46px)}
   .h1 .nw{display:inline}
 }
-@media (min-width:741px) and (max-height:520px){
-  .hero-in{--hero-bottom:12px}
-  .h1{font-size:clamp(23px,5.55dvh,29px)}
-  .sub{margin-top:7px;font-size:14px;line-height:1.24}
-  .hero-info{gap:8px}
-  .stat-num{font-size:clamp(25px,6.9dvh,35px)}
+@media (min-width:741px){
+  .vm-low-hero .hero-in{--hero-bottom:12px}
+  .vm-low-hero .h1{font-size:clamp(23px,calc(5.55 * var(--hero-unit)),29px)}
+  .vm-low-hero .sub{margin-top:7px;font-size:14px;line-height:1.24}
+  .vm-low-hero .hero-info{gap:8px}
+  .vm-low-hero .stat-num{font-size:clamp(25px,calc(6.9 * var(--hero-unit)),35px)}
 }

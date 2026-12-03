@@ -85,23 +85,24 @@
   }
 
   /* скролл задаёт цель: у каждой передачи пауза (DWELL), между ними равномерный переход */
-  var DWELL=.34,pin=false,hb=0,narrow=matchMedia('(max-width:900px)');
+  var DWELL=.34,pin=false,compact=false,mobileRange=1,hb=0,narrow=matchMedia('(max-width:900px)');
   var caption=sec.querySelector('.gb-unit');
   function layout(){
     hb=header?header.offsetHeight:0;
-    sec.classList.toggle('pin',!narrow.matches);
-    pin=!narrow.matches&&board.offsetWidth>=470&&board.offsetHeight+caption.offsetHeight+10<=stage.offsetHeight;
+    var small=narrow.matches;
+    sec.classList.toggle('pin',!small);
+    pin=!small&&board.offsetWidth>=470&&board.offsetHeight+caption.offsetHeight+10<=stage.offsetHeight;
     sec.classList.toggle('pin',pin);
+    compact=small&&stage.offsetHeight<=(window.vmVH||innerHeight)-hb-10;
+    sec.classList.toggle('pin-compact',compact);
+    if(small)mobileRange=Math.max(1,compact?run.offsetHeight-stage.offsetHeight:items[items.length-1].offsetTop-items[0].offsetTop);
   }
   layout();
   function target(){
     var progress;
     if(narrow.matches){
-      // На телефоне закреплена только кулиса. Последняя передача включается,
-      // пока последняя сумма ещё видна под ней. Высота окна здесь не нужна.
-      var first=items[0],last=items[items.length-1];
-      var range=Math.max(1,last.offsetTop-first.offsetTop);
-      progress=(hb-board.getBoundingClientRect().top)/range;
+      // Ход закреплённой сцены заканчивается ровно на пятой передаче.
+      progress=(hb-(compact?run:board).getBoundingClientRect().top)/mobileRange;
     }else{
       var r=run.getBoundingClientRect(),available=(window.vmVH||innerHeight)-hb;
       progress=pin?(hb-r.top)/Math.max(1,r.height-available):(hb+available*.68-r.top)/(r.height+available*.34);
@@ -137,7 +138,15 @@
       if(Math.abs(scrollY-lockY)>2&&performance.now()-lockT<1600)return;
       lock=null;
     }
-    go(target());
+    var next=target();
+    if(compact){
+      // В закреплённой сцене положение не отстаёт от прокрутки на выходе.
+      if(next===g&&next===goal)return;
+      if(raf)cancelAnimationFrame(raf);
+      raf=last=v=0;
+      g=goal=next;
+      place(g);
+    }else go(next);
   }
   addEventListener('wheel',unlock,{passive:true});addEventListener('touchstart',function(e){if(e.target!==knob)unlock()},{passive:true});
   addEventListener('keydown',unlock);
@@ -181,7 +190,10 @@
 
   sec.classList.add('js');
   place(g);
-  addEventListener('scroll',kick,{passive:true});
+  var scrollFrame=0;
+  addEventListener('scroll',function(){
+    if(!scrollFrame)scrollFrame=requestAnimationFrame(function(){scrollFrame=0;kick();});
+  },{passive:true});
   function resize(){layout();size();place(g);kick()}
   addEventListener('vmviewport',resize);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);

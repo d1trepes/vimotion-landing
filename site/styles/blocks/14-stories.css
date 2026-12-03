@@ -78,7 +78,8 @@
   .st-b{-webkit-mask-image:none;mask-image:none;isolation:auto}
   .st-sk img{left:calc(100% - 115px);width:105px;height:100%;top:0;transform:skewX(5deg);object-position:center 25%;
     filter:saturate(.65) brightness(.56);transition:left .55s var(--ease),width .55s var(--ease),filter .4s}
-  .st-it.is-on .st-sk img{left:-7%;width:114%;object-fit:cover;object-position:center 14%;filter:saturate(.78) brightness(.86)}
+  .st-it.is-on .st-sk{clip-path:inset(0)}
+  .st-it.is-on .st-sk img{left:-9%;width:118%;object-fit:cover;object-position:center 14%;filter:saturate(.78) brightness(.86)}
   .st-sk::after{transition:opacity .4s}
   .st-it.is-on .st-sk::after{opacity:1}
   .st-vn{writing-mode:horizontal-tb;rotate:0deg;left:22px;bottom:auto;top:50%;transform:translateY(-50%) skewX(5deg);font-size:22px;

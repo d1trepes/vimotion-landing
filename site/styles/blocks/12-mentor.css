@@ -37,7 +37,7 @@
   .mn{padding:50px var(--m) 50px}
   .mn-h.h2{font-size:min(10.2vw,42px)}
   .mn-lead{margin-top:20px;font-size:16.5px}
-  .mn-track{--racer-size:106px;--track-y:84px;height:169px;margin-top:41px}
+  .mn-track{--racer-size:clamp(86px,23vw,96px);--track-y:84px;height:160px;margin-top:41px}
   .mn-line{left:8px;right:12px}
   .mn-pt b{bottom:26px;font-size:28px}
   .mn-dot{width:16px;height:16px}

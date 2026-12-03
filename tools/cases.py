@@ -11,7 +11,7 @@ site/case-<slug>.html      — отдельная страница на кажд
 """
 import os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
-V = '20261203hall7'
+V = '20261203hall8'
 HALL_COPY = 'На этой странице расположены результаты наших учеников, которыми мы гордимся'
 HALL_TELEGRAM = 'https://t.me/+VXOHDKMN_M42MWFi'
 N = '&nbsp;'

@@ -106,6 +106,5 @@
     [hero,copy,stats].forEach(function(element){observer.observe(element);});
   }
   addEventListener('vmviewport',queue);
-  addEventListener('resize',queue,{passive:true});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(queue);
 })();
