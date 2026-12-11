@@ -611,7 +611,7 @@ try{
     if(major){var t=pt(v,R-42);g+='<text x="'+t[0]+'" y="'+t[1]+'" text-anchor="middle" dominant-baseline="central" font-family="Inter Tight,Arial" font-weight="700" font-size="15" fill="#111">'+v+'</text>'}
   }
   g+='<g id="needle"><path d="M'+(CX-5)+' '+CY+' L'+CX+' '+(CY-2.2)+' L'+(CX+R-14)+' '+CY+' L'+CX+' '+(CY+2.2)+'Z" fill="#9A0002"/></g>';
-  g+='<text id="gnum" x="'+CX+'" y="'+(CY+78)+'" text-anchor="middle" font-family="Inter Tight,Arial" font-weight="800" font-size="61" letter-spacing="-2" fill="#111">000</text>';
+  g+='<text id="gnum" x="'+CX+'" y="'+(CY+78)+'" text-anchor="middle" font-family="Inter Tight,Arial" font-weight="700" font-size="61" letter-spacing="-2" fill="#111">000</text>';
   g+='<text x="'+CX+'" y="'+(CY+104)+'" text-anchor="middle" font-family="Inter Tight,Arial" font-weight="700" font-size="12" letter-spacing="2.6" fill="#9A0002">KM/H</text>';
   g+='<circle cx="'+CX+'" cy="'+CY+'" r="13" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="'+CX+'" cy="'+CY+'" r="8.5" fill="#111"/>';
   svg.innerHTML=g;
@@ -1569,13 +1569,17 @@ try{
   'use strict';
   var track=document.querySelector('.mn-track');
   if(!track||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var line=track.querySelector('.mn-line'),frame=0,visible=false;
+  var line=track.querySelector('.mn-line'),marker=track.querySelector('.mn-car'),
+      header=document.querySelector('.hdr'),frame=0,visible=false;
   function update(){
     frame=0;
     var height=window.vmVH||innerHeight;
     var box=track.getBoundingClientRect();
     var middle=box.top+line.offsetTop;
-    var progress=(height*.94-middle)/(height*.56);
+    // Более длинный ход даёт постоянную скорость от появления шкалы до финиша.
+    var start=height*.98;
+    var finish=Math.max(height*.16,(header?header.offsetHeight:0)+marker.offsetHeight*.68);
+    var progress=(start-middle)/Math.max(1,start-finish);
     track.style.setProperty('--progress',Math.max(0,Math.min(1,progress)));
   }
   function schedule(){if(visible&&!frame)frame=requestAnimationFrame(update)}
@@ -1594,7 +1598,7 @@ try{
 try{
 /* Блок 14. Истории учеников: косой аккордеон.
    20.11 (правка клиента): полосы больше не ссылки, это просто раскрывающиеся карточки. По умолчанию ничего не раскрыто,
-   сами не листаются. На компьютере наведение раскрывает (с задержкой 170 мс, чтобы ряд не дёргался), курсор ушёл
+   сами не листаются. На компьютере наведение раскрывает сразу, курсор ушёл
    с ряда — всё снова закрыто. На телефоне тап раскрывает, повторный тап закрывает, тап по другой полосе переключает.
    С клавиатуры Enter/пробел раскрывают и закрывают. Ссылки #alena и т. п. раскрывают нужного человека.
    Переход ко всем историям — кнопкой «Читать истории полностью». При prefers-reduced-motion без въезда. */
@@ -1615,7 +1619,6 @@ try{
     if(cur>-1){items[cur].classList.add('is-on');items[cur].querySelector('.st-b').setAttribute('aria-expanded','true')}
   }
 
-  var t=null;
   items.forEach(function(li,i){
     var b=li.querySelector('.st-b');
     b.addEventListener('click',function(){
@@ -1623,10 +1626,10 @@ try{
       set(cur===i?-1:i);
     });
     if(fine){
-      li.addEventListener('mouseenter',function(){clearTimeout(t);t=setTimeout(function(){set(i)},65)});
+      li.addEventListener('mouseenter',function(){set(i)});
     }
   });
-  if(fine)list.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){set(-1)},85)});
+  if(fine)list.addEventListener('mouseleave',function(){set(-1)});
 
   function fromHash(){
     var id=location.hash.slice(1),i=items.findIndex(function(li){return li.id===id});

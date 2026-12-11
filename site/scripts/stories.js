@@ -1,6 +1,6 @@
 /* Блок 14. Истории учеников: косой аккордеон.
    20.11 (правка клиента): полосы больше не ссылки, это просто раскрывающиеся карточки. По умолчанию ничего не раскрыто,
-   сами не листаются. На компьютере наведение раскрывает (с задержкой 170 мс, чтобы ряд не дёргался), курсор ушёл
+   сами не листаются. На компьютере наведение раскрывает сразу, курсор ушёл
    с ряда — всё снова закрыто. На телефоне тап раскрывает, повторный тап закрывает, тап по другой полосе переключает.
    С клавиатуры Enter/пробел раскрывают и закрывают. Ссылки #alena и т. п. раскрывают нужного человека.
    Переход ко всем историям — кнопкой «Читать истории полностью». При prefers-reduced-motion без въезда. */
@@ -21,7 +21,6 @@
     if(cur>-1){items[cur].classList.add('is-on');items[cur].querySelector('.st-b').setAttribute('aria-expanded','true')}
   }
 
-  var t=null;
   items.forEach(function(li,i){
     var b=li.querySelector('.st-b');
     b.addEventListener('click',function(){
@@ -29,10 +28,10 @@
       set(cur===i?-1:i);
     });
     if(fine){
-      li.addEventListener('mouseenter',function(){clearTimeout(t);t=setTimeout(function(){set(i)},65)});
+      li.addEventListener('mouseenter',function(){set(i)});
     }
   });
-  if(fine)list.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){set(-1)},85)});
+  if(fine)list.addEventListener('mouseleave',function(){set(-1)});
 
   function fromHash(){
     var id=location.hash.slice(1),i=items.findIndex(function(li){return li.id===id});

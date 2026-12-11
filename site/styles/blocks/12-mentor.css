@@ -40,3 +40,8 @@
   .mn-flag{width:24px;height:16px;background-size:8px 8px}
   .mn-car{box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--red)}
 }
+
+@media (prefers-reduced-motion:no-preference){
+  .mn-car{transition:left .16s linear}
+  .mn-line i{transition:width .16s linear}
+}

@@ -53,7 +53,6 @@
 }
 .les-sub{margin-top:24px;max-width:31em;font:400 21px/1.5 var(--text);color:var(--muted);text-wrap:balance}
 .les-acts{margin-top:40px}
-.les-review{max-width:38ch;margin-top:16px;font:400 clamp(14px,1.3vw,16px)/1.45 var(--text);color:var(--muted);text-wrap:pretty}
 
 /* лента форматов: красная, с волной, наклон −2°, разделители $ */
 .tape{margin:76px -4vw 0;transform:rotate(-2deg);background:var(--red) var(--wave);background-size:auto,28px 9px;overflow:hidden;padding:20px 0 18px}
@@ -80,6 +79,7 @@
   .les-frame{padding:6px;border-radius:0}
   .les-card{border-radius:0}
   .les-acts{margin-top:28px}
+  .les-acts .btn-red .bt{white-space:normal}
   .les-play{width:60px;height:60px;margin:-30px 0 0 -30px}
   .tape{margin-top:46px;padding:14px 0 12px;transform:rotate(-3deg)}
   .tape span{font-size:26px}

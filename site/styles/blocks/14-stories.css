@@ -109,8 +109,9 @@
 }
 
 @media (min-width:901px) and (hover:hover) and (pointer:fine){
-  .st-it{transition-duration:.62s}
-  .st-it.is-on .st-pl{transition:opacity .28s .24s,transform .35s .24s var(--ease),visibility 0s}
+  .st-it{transition-duration:.48s}
+  .st-sk img,.st-it.is-on .st-sk img{transition-duration:.45s}
+  .st-it.is-on .st-pl{transition:opacity .23s,transform .29s var(--ease),visibility 0s}
 }
 
 @media (prefers-reduced-motion:reduce){

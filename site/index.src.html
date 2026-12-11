@@ -197,8 +197,7 @@ document.addEventListener('error',function(event){
       <img class="les-cover" src="img/lesson/cover-1200.webp?v=2" srcset="img/lesson/cover-800.webp?v=2 800w, img/lesson/cover-1200.webp?v=2 1200w, img/lesson/cover-1672.webp?v=2 1672w" sizes="(max-width:720px) calc(100vw - 44px), (max-width:1030px) calc(100vw - 84px), 940px" alt="" width="1672" height="941" loading="lazy" fetchpriority="low" decoding="async">
       <button class="les-play" type="button" aria-label="Смотреть видеоурок Валентина"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="9.4,7.95 16.4,12 9.4,16.05" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
     </div></div>
-    <div class="acts les-acts"><a class="btn btn-o" href="#how"><span class="bt">Как устроена программа</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a><a class="btn btn-red" href="quiz/?purpose=review" aria-describedby="review-summary"><span class="bt">Хочу на разбор</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a></div>
-    <p class="les-review" id="review-summary">На разборе обсудим, с какой точки ты стартуешь и как дойти до первого клиента.</p>
+    <div class="acts les-acts"><a class="btn btn-o" href="#how"><span class="bt">Как устроена программа</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a><a class="btn btn-red" href="quiz/?purpose=review"><span class="bt">Оставить заявку на обучение</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a></div>
   </div>
   <div class="tape" role="img" aria-label="Форматы: Reels, Shorts, TikTok, YouTube, Реклама, Креативы, Сценарии">
     <div class="tape-track" aria-hidden="true">
@@ -291,7 +290,7 @@ document.addEventListener('error',function(event){
   <div class="vc-run">
     <div class="vc-stage">
       <div class="vc-head">
-      <h2 class="h2 vc-h" id="vc-h"><span>Бизнес уже ищет</span> <span class="hl">контент-креаторов</span></h2>
+      <h2 class="h2 vc-h" id="vc-h" data-free-wrap><span>Пока ты думаешь,</span> на рынке появляется <span class="hl">море вакансий</span></h2>
       <p class="vc-sub">Мы нашли их за 10 минут. На каждую приходит около 30 откликов, и почти все звучат как «Здравствуйте, нужен монтаж?». С правильным заходом нет проблем с поиском клиентов</p>
       </div>
       <div class="vc-area">
@@ -614,7 +613,7 @@ document.addEventListener('error',function(event){
   <div class="au-in">
     <div class="au-tx">
       <h2 class="h2 au-h" id="au-h">Я создал ViMotion, потому что сам не мог найти <span class="hl">сильных креаторов</span></h2>
-      <p class="au-sub">Мне 21 год, семь лет занимаюсь контентом и развиваю собственное контент-агентство <span class="nw">G-Agency</span>. Выдающиеся ученики программы получают возможность поработать в моих проектах.</p>
+      <p class="au-sub">Мне 21 год, семь лет занимаюсь контентом и развиваю собственное контент-агентство <span class="nw">G-Agency</span>. Выдающиеся ученики программы получают возможность работать в моих проектах.</p>
     </div>
     <div class="au-deck" role="group" aria-roledescription="карусель" aria-label="Факты о Валентине" tabindex="0">
       <div class="au-tilt">
@@ -826,19 +825,25 @@ document.addEventListener('error',function(event){
       </div>
     </div>
     <div class="ft-links">
-      <nav class="ft-nav" aria-label="Документы и контакты">
-        <ul class="ft-nav-group">
-          <li><a href="program/offer.html">Оферта</a></li>
-          <li><a href="privacy/">Политика обработки данных</a></li>
-          <li><a href="quiz/?purpose=training">Анкета</a></li>
-          <li><a href="https://t.me/m/4z8gE2qDNjBi">Связаться со мной</a></li>
-        </ul>
-        <ul class="ft-nav-group">
-          <li><a href="cases.html">Кейсы учеников</a></li>
-          <li><a href="https://t.me/+VXOHDKMN_M42MWFi" aria-label="Зал славы в Telegram">Зал славы</a></li>
-          <li><a href="https://www.youtube.com/@ValentinSushnev">YouTube</a></li>
-          <li><a href="https://www.instagram.com/1highfly/" aria-describedby="ft-instagram-note">Instagram*</a></li>
-        </ul>
+      <nav class="ft-nav" aria-label="Ссылки в подвале">
+        <div class="ft-nav-column">
+          <h2 class="ft-nav-title" id="ft-documents">Документы</h2>
+          <ul class="ft-nav-group" aria-labelledby="ft-documents">
+            <li><a href="program/offer.html">Оферта</a></li>
+            <li><a href="privacy/">Политика обработки данных</a></li>
+          </ul>
+        </div>
+        <div class="ft-nav-column">
+          <h2 class="ft-nav-title" id="ft-navigation">Навигация и связь</h2>
+          <ul class="ft-nav-group ft-site-links" aria-labelledby="ft-navigation">
+            <li><a href="quiz/?purpose=training">Анкета</a></li>
+            <li><a href="cases.html">Кейсы учеников</a></li>
+            <li><a href="https://t.me/+VXOHDKMN_M42MWFi" aria-label="Зал славы в Telegram">Зал славы</a></li>
+            <li><a href="https://t.me/m/4z8gE2qDNjBi">Связаться со мной</a></li>
+            <li><a href="https://www.youtube.com/@ValentinSushnev">YouTube</a></li>
+            <li><a href="https://www.instagram.com/1highfly/" aria-describedby="ft-instagram-note">Instagram*</a></li>
+          </ul>
+        </div>
       </nav>
       <p class="ft-note" id="ft-instagram-note">* Instagram принадлежит Meta Platforms Inc. Её деятельность по реализации Facebook и Instagram запрещена в России.</p>
     </div>
