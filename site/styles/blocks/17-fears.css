@@ -1,6 +1,5 @@
 /* Блок 17. Страхи: карточки-перевёртыши.
-   Тёмный «асфальт», 6 тёмных карточек: на лицевой стороне страх крупным узким шрифтом с наклоном -10°,
-   на обороте кремовая сторона с ответом. Красный только на плашке заголовка.
+   Шесть тёмных карточек с металлическими контурами. На обороте тёплый оттенок той же рамки и ответ.
    Вау-момент (scripts/fears.js): карточки въезжают по очереди.
    На компьютере карточка переворачивается при наведении, везде по тапу или клику (aria-pressed).
    При prefers-reduced-motion переворот мгновенный, без въезда. */
@@ -11,53 +10,71 @@
 .fr-h.h2{color:var(--on-red);max-width:15em;margin:0 auto}
 .fr-sub{max-width:34em;margin:24px auto 0;text-align:center;font:400 19px/1.5 var(--text);color:rgba(246,238,230,.6);text-wrap:pretty}
 
-.fr-g{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:18px;margin-top:80px}
+.fr-g{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:14px;margin-top:80px}
 .fr-it{display:grid;min-width:0;transition:opacity .7s,transform .9s var(--ease);transition-delay:calc(var(--i)*.07s)}
 .fr.is-pre .fr-it{opacity:0;transform:translateY(40px)}
 
-.fr-c{display:grid;min-width:0;width:100%;min-height:290px;padding:0;border:0;background:none;cursor:pointer;perspective:1200px;
+.fr-c{--fr-front:visible;--fr-back:hidden;display:grid;min-width:0;width:100%;min-height:283px;padding:0;border:0;background:none;cursor:pointer;perspective:1200px;
   text-align:left;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
 .fr-c:focus-visible{outline:2px solid var(--on-red);outline-offset:4px;border-radius:0}
 .fr-in3{position:relative;display:grid;min-width:0;transform-style:preserve-3d;transition:transform 1.15s cubic-bezier(.45,.05,.2,1)}
+.fr-c[aria-pressed="true"]{--fr-front:hidden;--fr-back:visible}
 .fr-c[aria-pressed="true"] .fr-in3{transform:rotateY(180deg)}
-@media (hover:hover) and (pointer:fine){.fr-c:hover .fr-in3{transform:rotateY(180deg)}}
+@media (hover:hover) and (pointer:fine){
+  .fr-c:hover{--fr-front:hidden;--fr-back:visible}
+  .fr-c:hover .fr-in3{transform:rotateY(180deg)}
+}
 /* переворачивается внутренний слой, а кнопка стоит на месте: наведение не дёргается на ребре карточки */
 .fr-in3{will-change:transform}
 
-.fr-f,.fr-b{position:relative;grid-area:1/1;min-width:0;display:flex;flex-direction:column;padding:32px;border-radius:0;
-  -webkit-backface-visibility:hidden;backface-visibility:hidden}
-.fr-f{justify-content:flex-end;padding-top:62px;background:#1d1d1d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
-.fr-q{display:block;max-width:7em;font:900 46px/.98 var(--cond);color:var(--on-red);transform:skewX(var(--sk));transform-origin:0 100%}
-.fr-flip{position:absolute;top:24px;left:32px;font:500 clamp(13px,1.15vw,17px)/1.2 var(--text);
-  color:#a59a93}
+/* Смена видимой стороны на ребре поворота предотвращает зеркальную отрисовку в WebKit. */
+.fr-f,.fr-b{position:relative;grid-area:1/1;min-width:0;display:flex;flex-direction:column;padding:34px 40px 42px;
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s .4s}
+.fr-skin{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.fr-f{visibility:var(--fr-front);justify-content:flex-end;padding-top:63px;transform:translateZ(.1px)}
+.fr-q{position:relative;z-index:2;display:block;max-width:7em;font:900 43px/1.01 var(--cond);color:var(--on-red);transform:skewX(var(--sk));transform-origin:0 100%}
+.fr-flip{position:absolute;z-index:2;top:30px;left:41px;font:500 clamp(13px,1.15vw,17px)/1.2 var(--text);color:#c1b6ab}
 
-.fr-b{justify-content:space-between;gap:12px;transform:rotateY(180deg);background:var(--on-red);color:var(--ink)}
-.fr-bq{font:900 26px/1 var(--cond);color:rgba(17,17,17,.35)}
-.fr-a{font:500 21px/1.42 var(--display);text-wrap:pretty}
+.fr-b{visibility:var(--fr-back);justify-content:space-between;gap:12px;transform:rotateY(180deg) translateZ(.1px);color:#f4e9dc}
+.fr-b .fr-skin{filter:sepia(.52) saturate(1.7) brightness(.77)}
+.fr-b::after{content:"";position:absolute;inset:6%;border-radius:8px;z-index:1;pointer-events:none;
+  background:linear-gradient(130deg,#a52b2e68,#641b2038 65%,#3b0f1630)}
+.fr-bq{position:relative;z-index:2;font:900 26px/1.06 var(--cond);color:#edd4cc}
+.fr-a{position:relative;z-index:2;font:500 21px/1.33 var(--display);text-wrap:pretty}
 
 @media (min-width:1441px){.fr-c{min-height:310px}}
 @media (max-width:1180px){
-  .fr-g{gap:14px}
   .fr-c{min-height:260px}
-  .fr-f,.fr-b{padding:26px}
+  .fr-f,.fr-b{padding:26px 30px 35px}
   .fr-f{padding-top:56px}
+  .fr-flip{top:26px;left:30px}
   .fr-q{font-size:38px}
   .fr-a{font-size:18px}
   .fr-bq{font-size:22px}
+}
+@media (max-width:900px){
+  .fr-g{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:54px}
+  .fr-c{min-height:230px}
 }
 @media (max-width:720px){
   .hero~.fr,.fr{padding:60px var(--m) 65px}
   .fr-h.h2{font-size:min(10.2vw,42px)}
   .fr-sub{font-size:16px;margin-top:18px}
-  .fr-g{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:44px}
-  .fr-c{min-height:184px}
-  .fr-f,.fr-b{padding:22px 24px}
+  .fr-g{gap:12px;margin-top:44px}
+  .fr-c{min-height:198px}
+  .fr-f,.fr-b{padding:22px 27px 29px}
   .fr-f{padding-top:50px}
-  .fr-flip{top:18px;left:24px}
-  .fr-q{font-size:36px;max-width:8em}
+  .fr-flip{top:21px;left:27px}
+  .fr-q{font-size:32px;max-width:8em}
   .fr-a{font-size:16.5px}
   .fr-bq{font-size:20px}
 }
+@media (max-width:550px){
+  .fr-g{grid-template-columns:minmax(0,1fr);max-width:440px;margin-inline:auto}
+  .fr-c{min-height:clamp(196px,55vw,240px)}
+  .fr-q{font-size:36px}
+}
 @media (prefers-reduced-motion:reduce){
   .fr.is-pre .fr-it{opacity:1;transform:none}
+  .fr-in3,.fr-f,.fr-b{transition:none}
 }

@@ -16,11 +16,19 @@
 /* заголовок разбит по смыслу: «Хочется большего,» отдельной строкой */
 .pain-h>span{display:block}
 
-/* цитаты: четыре колонки с тонкими разделителями */
-.pain-q{list-style:none;counter-reset:q;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:1328px;margin:64px auto 0}
-.pain-q li{padding:4px 28px 4px 0;font:600 27px/1.25 var(--display);letter-spacing:-.01em;color:var(--ink)}
-.pain-q li+li{padding-left:28px;border-left:1px solid var(--line)}
-.pain-q li::before{counter-increment:q;content:"0" counter(q);display:block;margin-bottom:18px;font:900 22px/1 var(--cond);color:var(--red)}
+/* Каждая цитата напечатана под углом своего листа. */
+.pain-q{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;max-width:1328px;margin:64px auto 0}
+.pain-q li{position:relative;isolation:isolate;display:grid;align-content:center;min-height:clamp(164px,13.5vw,194px);
+  padding:28px clamp(19px,2.3vw,33px);font:600 clamp(18px,1.6vw,23px)/1.16 var(--display);letter-spacing:-.02em;color:#242321}
+.pain-q li span{display:block;transform:rotate(var(--paper-tilt))}
+.pain-paper{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
+.pain-q li:nth-child(1){--paper-tilt:-3.05deg}
+.pain-q li:nth-child(2){--paper-tilt:-.31deg}
+.pain-q li:nth-child(2) .pain-paper{top:8px;height:calc(100% - 10px)}
+.pain-q li:nth-child(3){--paper-tilt:-.54deg}
+.pain-q li:nth-child(3) .pain-paper{top:6px;height:calc(100% - 14px)}
+.pain-q li:nth-child(4){--paper-tilt:2.76deg}
+.pain-q li:nth-child(4) .pain-paper{top:2px;height:calc(100% - 6px)}
 
 /* альбом слева, письмо справа */
 .story{display:grid;grid-template-columns:7fr 5fr;gap:64px;align-items:center;max-width:1328px;margin:84px auto 0}
@@ -57,30 +65,26 @@
 
 @media (max-width:1180px){
   .pain-q{margin-top:56px}
-  .pain-q li{font-size:22px;padding-right:22px}
-  .pain-q li+li{padding-left:22px}
   .story{gap:48px;margin-top:76px}
   .letter-t{font-size:28px}
 }
 @media (max-width:900px){
   .pain-q{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .pain-q li,.pain-q li+li{padding:26px 22px 26px 0;border-left:0}
-  .pain-q li:nth-child(even){padding-left:22px;border-left:1px solid var(--line)}
-  .pain-q li:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .pain-q li{font-size:clamp(18px,2.5vw,23px);padding-inline:clamp(24px,4vw,36px)}
   .story{grid-template-columns:1fr;gap:40px;margin-top:72px}
   .board{max-width:620px;margin:0 auto}
   .letter{max-width:620px;margin:0 auto}
 }
 @media (max-width:720px){
   .pain{padding:60px var(--m) 62px}
-  .pain-q{grid-template-columns:1fr;margin-top:36px}
-  .pain-q li,.pain-q li+li,.pain-q li:nth-child(even){padding:22px 0 20px;border-left:0;border-bottom:0;font-size:20px}
-  .pain-q li:nth-child(-n+2){border-bottom:0}
-  .pain-q li+li{border-top:1px solid var(--line)}
-  .pain-q li::before{font-size:20px;margin-bottom:12px}
+  .pain-q{margin-top:36px}
   .story{margin-top:34px;gap:26px}
   .letter-t{font-size:24px}
   .letter-s{margin-top:22px;font-size:13px}
+}
+@media (max-width:520px){
+  .pain-q{grid-template-columns:minmax(0,1fr);max-width:440px;gap:8px}
+  .pain-q li{min-height:clamp(109px,30vw,150px);padding:24px clamp(27px,8vw,40px);font-size:20px}
 }
 @media (max-width:900px){
   /* Активная область кадра исключает прозрачные поля исходных рамок. */

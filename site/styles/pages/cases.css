@@ -28,11 +28,21 @@
 .btn-k:hover{background:#2c2c2c}
 
 /* ---------- Зал славы ---------- */
-.cs-top{padding:64px var(--m) 46px;text-align:center}
-.cs-h{font:900 min(7vw,104px)/1 var(--cond);letter-spacing:-.005em;color:var(--ink)}
+.cs-top{padding:0 var(--m) 46px;text-align:center}
+.cs-hero{--racer-height:clamp(218px,24vw,305px);--racer-inset:clamp(6px,calc((100% - 1150px)/2 + 53px),18%);
+  position:relative;height:clamp(218px,27vw,319px);padding-top:clamp(64px,8vw,96px)}
+.cs-h{position:relative;z-index:1;font:900 min(7vw,104px)/1 var(--cond);letter-spacing:-.005em;color:var(--ink)}
+.cs-winners{position:absolute;inset:0;overflow:clip;pointer-events:none}
+.cs-winner{position:absolute;bottom:-28px;height:var(--racer-height);width:auto;display:block}
+.cs-winner-left{left:var(--racer-inset)}
+.cs-winner-right{right:var(--racer-inset)}
+@media (max-width:550px){
+  .cs-top .cs-hero{--racer-height:clamp(96px,29vw,140px);--racer-inset:clamp(20px,12vw,62px);
+    height:calc(78px + var(--racer-height));padding-top:19px}
+}
 .cs-sub{max-width:36em;margin:28px auto 0;font:400 20px/1.5 var(--text);color:var(--muted);text-wrap:pretty}
 .cs-telegram{margin:clamp(30px,5vw,58px) auto 0;max-width:400px;text-align:center}
-.cs-faces{list-style:none;max-width:1240px;margin:48px auto 0;padding:0 40px;display:flex;gap:12px;height:340px}
+.cs-faces{position:relative;list-style:none;max-width:1240px;margin:0 auto;padding:0 40px;display:flex;gap:12px;height:340px}
 .cs-faces li{position:relative;flex:1 1 0;min-width:0;transform:skewX(var(--sk));transition:translate .5s var(--ease)}
 .cs-faces a{position:absolute;inset:0;display:block;overflow:hidden;background:#d9cec5;color:var(--on-red);text-decoration:none;backface-visibility:hidden}
 .cs-faces img{position:absolute;top:0;left:50%;width:300px;max-width:none;height:100%;object-fit:cover;object-position:50% 25%;
@@ -209,7 +219,7 @@
 
 /* ---------- планшет ---------- */
 @media (max-width:1180px){
-  .cs-top{padding:72px var(--m) 50px}
+  .cs-top{padding-bottom:50px}
   .cs-faces{height:290px;padding:0 24px;gap:10px}
   .cs-faces span{font-size:19px}
   .cc-nm{font-size:30px}.cc-res b{font-size:42px}
@@ -224,10 +234,12 @@
 @media (max-width:720px){
   .pg-cases{--sk:-6deg;--bar:48px}
   .ph-k img{transform:skewX(6deg);left:-8%;width:116%}
-  .cs-top{padding:48px var(--m) 38px}
+  .cs-top{padding-bottom:38px}
+  .cs-hero{--racer-height:clamp(145px,26vw,185px);--racer-inset:6px;height:clamp(170px,32vw,215px);padding-top:52px}
+  .cs-winner{bottom:-17px}
   .cs-h{font-size:min(13vw,60px)}
   .cs-sub{font-size:16px;margin-top:18px}
-  .cs-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:10px 8px;padding:0 10px;margin-top:40px}
+  .cs-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:10px 8px;padding:0 10px}
   .cs-faces li{aspect-ratio:3/4.6}
   .cs-faces img{width:max(125%,112px);object-position:center 14%;transform:translateX(-50%) skewX(6deg)}
   .cs-faces span{writing-mode:horizontal-tb;rotate:0deg;bottom:8px;font-size:13px;transform:translateX(-50%) skewX(6deg);white-space:normal;text-align:center;width:90%;line-height:1}

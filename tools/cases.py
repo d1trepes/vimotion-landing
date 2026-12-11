@@ -91,7 +91,7 @@ def photo(c, sizes, lazy=True, alt=True):
     return f'<span class="ph-k"><img {srcset(c["img"], sizes)} width="900" height="1200" alt="{c["name"] if alt else ""}"{ld} decoding="async"></span>'
 
 
-def head(title, desc, extra_css=''):
+def head(title, desc, cases_css_version='20261211stage1c'):
     return f'''<!doctype html>
 <html lang="ru">
 <head>
@@ -111,7 +111,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('anim
 <link rel="stylesheet" href="styles/blocks/00-header.css?v={ASSET_V}">
 <link rel="stylesheet" href="styles/blocks/19-final.css?v={V}">
 <link rel="stylesheet" href="styles/blocks/20-footer.css?v=20261211stage1c">
-<link rel="stylesheet" href="styles/pages/cases.css?v=20261211stage1c">
+<link rel="stylesheet" href="styles/pages/cases.css?v={cases_css_version}">
 <script src="scripts/menu.js?v={ASSET_V}" defer></script>
 <script src="scripts/nowidow.js?v={ASSET_V}" defer></script>
 <script src="scripts/cases.js?v={ASSET_V}" defer></script>
@@ -165,7 +165,7 @@ for i, c in enumerate(C):
     </div>
   </article></li>''')
 
-hub = head('Зал славы', HALL_COPY) + f'''<body class="pg-cases pg-hub">
+hub = head('Зал славы', HALL_COPY, cases_css_version='20261211visuals') + f'''<body class="pg-cases pg-hub">
 
 {hdr}
 
@@ -173,7 +173,17 @@ hub = head('Зал славы', HALL_COPY) + f'''<body class="pg-cases pg-hub">
 
 <!-- Зал славы -->
 <section class="cs-top" aria-labelledby="cs-h">
-  <h1 class="cs-h" id="cs-h">Зал <span class="hl">славы</span></h1>
+  <div class="cs-hero">
+    <h1 class="cs-h" id="cs-h">Зал <span class="hl">славы</span></h1>
+    <div class="cs-winners" aria-hidden="true">
+      <img class="cs-winner cs-winner-left" src="img/sections/winner-left-300.webp"
+        srcset="img/sections/winner-left-300.webp 300w, img/sections/winner-left-490.webp 490w"
+        sizes="(max-width:550px) 100px, (max-width:720px) 120px, 210px" width="490" height="723" alt="" decoding="async" fetchpriority="low">
+      <img class="cs-winner cs-winner-right" src="img/sections/winner-right-300.webp"
+        srcset="img/sections/winner-right-300.webp 300w, img/sections/winner-right-490.webp 490w"
+        sizes="(max-width:550px) 110px, (max-width:720px) 130px, 230px" width="490" height="648" alt="" decoding="async" fetchpriority="low">
+    </div>
+  </div>
 {faces()}
   <p class="cs-sub">{HALL_COPY}</p>
 </section>
