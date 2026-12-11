@@ -60,7 +60,7 @@
   .fn-q span{transform:skewX(6deg);font-size:64px}
   .fn.is-pre .fn-it{translate:60px 0}
   .fn-sub{font-size:16px;margin-top:40px}
-  .fn .btn{margin-top:28px}
+  .fn .btn{margin-top:28px;white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){
   .fn.is-pre .fn-it{opacity:1;translate:none}

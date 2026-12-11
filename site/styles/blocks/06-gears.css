@@ -20,9 +20,9 @@
 .gb.pin .gb-run{height:calc(var(--vhl,100vh)*2.45)}
 .gb.pin .gb-stage{position:sticky;top:var(--hb);height:var(--vhs)}
 
-.gb-board{--row:156px;position:relative;width:min(1000px,100%);padding:var(--row) 0}
-.gb.pin .gb-board{width:min(1000px,100%,calc((var(--vhs) - 2*var(--row) - var(--unit-row) - 12px)*1.7768))}
-.gb-plate{position:relative;width:100%;min-width:0;aspect-ratio:1672/941;overflow:clip}
+.gb-board{--row:156px;position:relative;width:min(1280px,100%);padding:var(--row) 0}
+.gb.pin .gb-plate{max-width:calc((var(--vhs) - 2*var(--row) - var(--unit-row) - 12px)*1.7768)}
+.gb-plate{position:relative;width:min(100%,1000px);margin-inline:auto;min-width:0;aspect-ratio:1672/941;overflow:clip}
 .gb-gate{width:100%;height:auto;
   -webkit-mask:linear-gradient(90deg,transparent,#000 4.5%,#000 95.5%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);
   -webkit-mask-composite:source-in;

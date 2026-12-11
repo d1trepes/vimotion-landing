@@ -35,6 +35,7 @@
 .cp{display:block;margin-top:6px;font:400 14px/1.45 var(--text);font-size:clamp(12px,8.35cqw,15px);letter-spacing:-.014em;color:var(--muted);min-height:2.9em}
 .cp>span{display:block;white-space:nowrap}
 @container (max-width:155px){.cp{letter-spacing:-.032em}}
+.pc-2 .nm,.pc-2 .cp{text-align:center}
 .pc-2 .cp{font-size:clamp(12px,4.2cqw,15px)}
 .pc a:focus-visible .nm{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:4px}
 

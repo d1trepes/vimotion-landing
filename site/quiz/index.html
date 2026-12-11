@@ -20,7 +20,7 @@
   src="https://www.facebook.com/tr?id=1435661615372398&ev=PageView&noscript=1"
   /></noscript>
   <!-- End Meta Pixel Code -->
-  <title>Анкета ViMotion</title>
+  <title>Заявка на обучение в ViMotion</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <!-- Дизайн в стиле лендинга (20.11.2026): стили и шрифты лежат рядом с анкетой, логика ниже не менялась -->
   <link rel="preload" href="assets/fonts/fira-xc-900.woff2" as="font" type="font/woff2" crossorigin />
@@ -41,7 +41,7 @@
     <main class="panel">
       <section class="view" id="contactView">
         <p class="eyebrow reveal">Контакты</p>
-        <h1 class="reveal">Оставь контакты</h1>
+        <h1 class="reveal" id="applicationTitle">Заявка на обучение</h1>
 
         <form class="form" id="contactForm" novalidate>
           <div class="field">
@@ -173,6 +173,17 @@
     const NEXT_URL = "https://t.me/m/K9CLHtnSMGVi";
     const TOTAL_STEPS = QUESTIONS.length + 1;
     const CONTACT_STEP = 0;
+    const purpose = new URLSearchParams(location.search).get("purpose") === "review" ? "review" : "training";
+    const applicationTitle = purpose === "review" ? "Заявка на разбор" : "Заявка на обучение";
+    document.getElementById("applicationTitle").textContent = applicationTitle;
+    document.title = `${applicationTitle} в ViMotion`;
+
+    function applicationSource() {
+      const entry = typeof window.vmEntryUrl === "function" ? window.vmEntryUrl() : location.href;
+      const source = new URL(entry, location.href);
+      source.searchParams.set("purpose", purpose);
+      return source.href;
+    }
 
     const answers = {};
     let contact = null;
@@ -421,7 +432,7 @@
             vid: typeof vmVid === "function" ? vmVid() : null,
             variant: typeof window.vmGetAbVariant === "function" ? window.vmGetAbVariant() : (window.vmAbVariant || null),
             utm: typeof window.vmUtms === "function" ? window.vmUtms() : {},
-            sourceUrl: typeof window.vmEntryUrl === "function" ? window.vmEntryUrl() : location.href,
+            sourceUrl: applicationSource(),
           }),
         });
 

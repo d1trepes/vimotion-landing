@@ -108,6 +108,11 @@
   .st-r{text-align:left}
 }
 
+@media (min-width:901px) and (hover:hover) and (pointer:fine){
+  .st-it{transition-duration:.62s}
+  .st-it.is-on .st-pl{transition:opacity .28s .24s,transform .35s .24s var(--ease),visibility 0s}
+}
+
 @media (prefers-reduced-motion:reduce){
   .st-it,.st-sk,.st-sk img,.st-pl,.st-sk::after{transition:none!important}
   .st.is-wait .st-it{opacity:1;translate:none}

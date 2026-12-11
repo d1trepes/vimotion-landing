@@ -134,7 +134,7 @@ document.addEventListener('error',function(event){
   <a class="logo" href="./">VIMOTION</a>
   <nav class="nav" id="nav" aria-label="Разделы"><a href="#how">Как устроено</a><a href="#route">Программа</a><a href="cases.html">Зал славы</a><a href="#formats">Форматы</a><a href="#faq">Вопросы</a></nav>
   <div class="hdr-right">
-    <a class="btn btn-line" href="https://vi-motion.pro/quiz/"><span class="bt">Заполнить анкету</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
+    <a class="btn btn-line" href="quiz/?purpose=training"><span class="bt">Заполнить анкету</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav"><i></i></button>
   </div>
 </header>
@@ -197,7 +197,8 @@ document.addEventListener('error',function(event){
       <img class="les-cover" src="img/lesson/cover-1200.webp?v=2" srcset="img/lesson/cover-800.webp?v=2 800w, img/lesson/cover-1200.webp?v=2 1200w, img/lesson/cover-1672.webp?v=2 1672w" sizes="(max-width:720px) calc(100vw - 44px), (max-width:1030px) calc(100vw - 84px), 940px" alt="" width="1672" height="941" loading="lazy" fetchpriority="low" decoding="async">
       <button class="les-play" type="button" aria-label="Смотреть видеоурок Валентина"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="9.4,7.95 16.4,12 9.4,16.05" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
     </div></div>
-    <div class="acts les-acts"><a class="btn btn-o" href="#how"><span class="bt">Как устроена программа</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a><a class="btn btn-red" href="https://vi-motion.pro/quiz/"><span class="bt">Хочу на разбор</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a></div>
+    <div class="acts les-acts"><a class="btn btn-o" href="#how"><span class="bt">Как устроена программа</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a><a class="btn btn-red" href="quiz/?purpose=review" aria-describedby="review-summary"><span class="bt">Хочу на разбор</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a></div>
+    <p class="les-review" id="review-summary">На разборе обсудим, с какой точки ты стартуешь и как дойти до первого клиента.</p>
   </div>
   <div class="tape" role="img" aria-label="Форматы: Reels, Shorts, TikTok, YouTube, Реклама, Креативы, Сценарии">
     <div class="tape-track" aria-hidden="true">
@@ -290,7 +291,7 @@ document.addEventListener('error',function(event){
   <div class="vc-run">
     <div class="vc-stage">
       <div class="vc-head">
-      <h2 class="h2 vc-h" id="vc-h"><span>А пока ты думаешь,</span> на рынке появится <span class="hl">море вакансий</span></h2>
+      <h2 class="h2 vc-h" id="vc-h"><span>Бизнес уже ищет</span> <span class="hl">контент-креаторов</span></h2>
       <p class="vc-sub">Мы нашли их за 10 минут. На каждую приходит около 30 откликов, и почти все звучат как «Здравствуйте, нужен монтаж?». С правильным заходом нет проблем с поиском клиентов</p>
       </div>
       <div class="vc-area">
@@ -603,7 +604,7 @@ document.addEventListener('error',function(event){
     </ul>
     <div class="st-acts">
       <a class="btn st-btn-o" href="cases.html"><span class="bt">Открыть Зал славы</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
-      <a class="btn" href="quiz/"><span class="bt">Хочу так же</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
+      <a class="btn" href="quiz/?purpose=training"><span class="bt">Хочу так же</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
     </div>
   </div>
 </section>
@@ -613,7 +614,7 @@ document.addEventListener('error',function(event){
   <div class="au-in">
     <div class="au-tx">
       <h2 class="h2 au-h" id="au-h">Я создал ViMotion, потому что сам не мог найти <span class="hl">сильных креаторов</span></h2>
-      <p class="au-sub">Мне 21 год, семь лет занимаюсь контентом и развиваю собственное агентство G-Agency. Выдающиеся ученики программы получат возможность поработать в моих проектах.</p>
+      <p class="au-sub">Мне 21 год, семь лет занимаюсь контентом и развиваю собственное контент-агентство <span class="nw">G-Agency</span>. Выдающиеся ученики программы получают возможность поработать в моих проектах.</p>
     </div>
     <div class="au-deck" role="group" aria-roledescription="карусель" aria-label="Факты о Валентине" tabindex="0">
       <div class="au-tilt">
@@ -662,7 +663,7 @@ document.addEventListener('error',function(event){
           </div>
           <div class="fm-stub">
             <p class="fm-ch">Нужен понятный маршрут и ментор рядом: <b>«Прорыв»</b></p>
-            <a class="btn" href="quiz/"><span class="bt">Узнать условия «Прорыва»</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
+            <a class="btn" href="quiz/?purpose=training"><span class="bt">Узнать условия «Прорыва»</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
           </div>
         </article>
       </li>
@@ -685,7 +686,7 @@ document.addEventListener('error',function(event){
           </div>
           <div class="fm-stub">
             <p class="fm-ch">Хочешь, чтобы я лично разбирал твой путь: <b>VIP</b></p>
-            <a class="btn" href="quiz/"><span class="bt">Узнать условия VIP</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
+            <a class="btn" href="quiz/?purpose=training"><span class="bt">Узнать условия VIP</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
           </div>
         </article>
       </li>
@@ -759,7 +760,7 @@ document.addEventListener('error',function(event){
       <div class="faq-fig"><img src="img/valentin-poster-744.webp?v=20261202a" srcset="img/valentin-poster-744.webp?v=20261202a 744w, img/valentin-poster.webp?v=20261202a 1104w" sizes="(max-width:720px) 84vw, 400px" width="1104" height="1024" alt="Валентин" loading="lazy" fetchpriority="low" decoding="async"></div>
       <div class="faq-pl">
         <h2 class="h2 faq-h" id="faq-h">Остались <span class="hl">вопросы?</span></h2>
-        <a class="btn" href="quiz/"><span class="bt">Заполнить анкету</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
+        <a class="btn" href="quiz/?purpose=training"><span class="bt">Заполнить анкету</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
       </div>
     </div>
     <ul class="faq-list">
@@ -802,10 +803,10 @@ document.addEventListener('error',function(event){
       <li class="fn-it" style="--i:3"><img src="img/people/ivan.webp" srcset="img/people/ivan-260.webp?v=20261203 260w, img/people/ivan.webp 480w" sizes="(max-width:720px) 170px, 340px" width="480" height="640" alt="Иван" loading="lazy" decoding="async"></li>
       <li class="fn-it" style="--i:4"><img src="img/people/nastya.webp" srcset="img/people/nastya-260.webp?v=20261203 260w, img/people/nastya.webp 480w" sizes="(max-width:720px) 170px, 340px" width="480" height="640" alt="Настя" loading="lazy" decoding="async"></li>
       <li class="fn-it" style="--i:5"><img src="img/people/artem.webp" srcset="img/people/artem-260.webp?v=20261203 260w, img/people/artem.webp 480w" sizes="(max-width:720px) 170px, 340px" width="480" height="640" alt="Артём" loading="lazy" decoding="async"></li>
-      <li class="fn-it fn-qi" style="--i:6"><a class="fn-q" href="quiz/" tabindex="-1" aria-hidden="true"><span>?</span></a></li>
+      <li class="fn-it fn-qi" style="--i:6"><a class="fn-q" href="quiz/?purpose=training" tabindex="-1" aria-hidden="true"><span>?</span></a></li>
     </ul>
-    <p class="fn-sub">Оставь анкету, и мы разберём, с какой точки ты стартуешь и как дойти до первого клиента</p>
-    <a class="btn" href="quiz/"><span class="bt">Стать следующим</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
+    <p class="fn-sub">Расскажи о своём опыте и целях в анкете ViMotion.</p>
+    <a class="btn" href="quiz/?purpose=training"><span class="bt">Оставить заявку на обучение</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5l9-9M5.5 3.5h7v7"/></svg></a>
   </div>
 </section>
 
@@ -817,18 +818,24 @@ document.addEventListener('error',function(event){
     <div class="ft-brand">
       <a class="ft-logo" href="./">VIMOTION</a>
       <p class="ft-d">Менторская программа по контенту для бизнеса</p>
+      <div class="ft-legal">
+        <p>ИП Сушнёв Валентин Андреевич</p>
+        <p>ИНН 775189986429, ОГРНИП 326774600180470</p>
+        <p>Адрес для корреспонденции: 125459, Россия, г. Москва, ул. Туристская, д. 13, корп. 1, кв. 12</p>
+        <p><a href="mailto:valentinyoutuube@gmail.com">valentinyoutuube@gmail.com</a></p>
+      </div>
     </div>
     <div class="ft-links">
       <nav class="ft-nav" aria-label="Документы и контакты">
         <ul class="ft-nav-group">
           <li><a href="program/offer.html">Оферта</a></li>
           <li><a href="privacy/">Политика обработки данных</a></li>
-          <li><a href="quiz/">Анкета</a></li>
-          <li><a href="https://t.me/m/4z8gE2qDNjBi">Контакты</a></li>
+          <li><a href="quiz/?purpose=training">Анкета</a></li>
+          <li><a href="https://t.me/m/4z8gE2qDNjBi">Связаться со мной</a></li>
         </ul>
         <ul class="ft-nav-group">
-          <li><a href="cases.html">Зал славы</a></li>
-          <li><a href="https://t.me/+VXOHDKMN_M42MWFi">Зал славы в Telegram</a></li>
+          <li><a href="cases.html">Кейсы учеников</a></li>
+          <li><a href="https://t.me/+VXOHDKMN_M42MWFi" aria-label="Зал славы в Telegram">Зал славы</a></li>
           <li><a href="https://www.youtube.com/@ValentinSushnev">YouTube</a></li>
           <li><a href="https://www.instagram.com/1highfly/" aria-describedby="ft-instagram-note">Instagram*</a></li>
         </ul>
@@ -836,17 +843,17 @@ document.addEventListener('error',function(event){
       <p class="ft-note" id="ft-instagram-note">* Instagram принадлежит Meta Platforms Inc. Её деятельность по реализации Facebook и Instagram запрещена в России.</p>
     </div>
   </div>
-  <div class="ft-legal">
-    <p>ИП Сушнёв Валентин Андреевич</p>
-    <p>ИНН 775189986429, ОГРНИП 326774600180470</p>
-  </div>
   <div class="ft-wm" aria-hidden="true"></div>
 </footer>
 
 <script id="quiz-links">/* Открываем анкету рядом с этой страницей и сохраняем параметры перехода. */
 (function(){
-  var q=location.search;
-  document.querySelectorAll('a[href="quiz/"],a[href="https://vi-motion.pro/quiz/"]').forEach(function(a){a.href='quiz/'+q});
+  var params=new URLSearchParams(location.search);
+  document.querySelectorAll('a[href^="quiz/?purpose="]').forEach(function(a){
+    var url=new URL(a.getAttribute('href'),location.href);
+    params.forEach(function(value,key){if(!url.searchParams.has(key))url.searchParams.set(key,value)});
+    a.href=url.href;
+  });
 })();</script>
 </body>
 </html>

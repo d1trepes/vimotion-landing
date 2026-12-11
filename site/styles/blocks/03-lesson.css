@@ -53,6 +53,7 @@
 }
 .les-sub{margin-top:24px;max-width:31em;font:400 21px/1.5 var(--text);color:var(--muted);text-wrap:balance}
 .les-acts{margin-top:40px}
+.les-review{max-width:38ch;margin-top:16px;font:400 clamp(14px,1.3vw,16px)/1.45 var(--text);color:var(--muted);text-wrap:pretty}
 
 /* лента форматов: красная, с волной, наклон −2°, разделители $ */
 .tape{margin:76px -4vw 0;transform:rotate(-2deg);background:var(--red) var(--wave);background-size:auto,28px 9px;overflow:hidden;padding:20px 0 18px}

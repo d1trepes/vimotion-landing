@@ -6,12 +6,13 @@
 site/cases.html            — «Зал славы»: ряд лиц и все кейсы карточками
 site/case-<slug>.html      — отдельная страница на каждого ученика
 
-Тексты кейсов из content/prototype.html (страница cases), сомнение и сумма из блока 14 (content/copy.md).
+Тексты кейсов из content/prototype.html (страница cases), суммы из согласованных материалов.
 Шапка, подвал и финальный блок (блок 19) берутся из site/index.src.html, поэтому правка там подхватывается здесь.
 """
 import os, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'site')
-V = '20261203hall10'
+V = '20261211stage1'
+ASSET_V = '20261203hall10'
 HALL_COPY = 'На этой странице расположены результаты наших учеников, которыми мы гордимся'
 HALL_TELEGRAM = 'https://t.me/+VXOHDKMN_M42MWFi'
 N = '&nbsp;'
@@ -20,44 +21,44 @@ RT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1
 LT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8h-11M7 3.5 2.5 8 7 12.5"/></svg>'
 
 C = [
- dict(slug='alena', videos=('v8v8nR7RMWM',), name='Алёна', doubt='«Мне не хватает времени»', res=(f'$3{N}000', 'в месяц'), img='stories/alena',
+ dict(slug='alena', videos=('v8v8nR7RMWM',), name='Алёна', res=(f'$3{N}000', 'в месяц'), img='stories/alena',
   h='Алёна. Первый заказ нашёлся у бывшего работодателя', nums=[(f'$3{N}000', 'в месяц'), ('70-120', 'обложек в месяц на пике')],
   p=['Пришла на 7-м месяце беременности, уже с маленьким ребёнком. Вместо своего канала предложила работодателю делать обложки. Потом добавились сценарии и монтаж, клиент стал рекомендовать её коллегам',
      'Когда заказов стало слишком много, наняла дизайнеров. Сейчас большую часть работы делает её команда'],
   q='Всегда, когда начинаю что-то новое, всем рассказываю. Так появляются возможности',
   ev=[('cases/proof-alena.webp', 346, 608, 'Сообщение Алёны в чате учеников: заработала на свою первую машину')]),
- dict(slug='ivan', videos=('eZo9fCw_8_k',), name='Иван', doubt='«Не знаю, где искать клиентов»', res=(f'$2{N}000', 'в месяц'), img='stories/ivan',
+ dict(slug='ivan', videos=('eZo9fCw_8_k',), name='Иван', res=(f'$2{N}000', 'в месяц'), img='stories/ivan',
   h='Иван. Свои каналы не пошли, работа на других пошла', nums=[(f'$2{N}000', 'в месяц'), ('~30', 'роликов в месяц')],
   p=['Ушёл с работы и уехал в Таиланд на все сбережения. Пробовал разные ниши, но подушка заканчивалась: либо деньги, либо домой',
      'Нашёл себя в монтаже. Первые клиенты пришли по рекомендации, дальше реклама, мотопрокат и полный продакшн игрового канала. Обучение окупил и остался в Таиланде'],
   q='Я шёл с мыслью найти то, что подойдёт именно мне',
   ev=[('cases/proof-ivan.webp', 351, 612, 'Поступления Ивану от клиентов')]),
- dict(slug='veronika', videos=('hABYOKJvYYQ',), name='Вероника', doubt='«Не знаю, как совместить с работой»', res=(f'$4{N}000+', 'на контенте'), img='stories/veronika',
-  h='Вероника. С мебельного производства в продюсеры', nums=[(f'$4{N}000+', 'на контенте'), ('2', 'YouTube-проекта')],
+ dict(slug='veronika', videos=('hABYOKJvYYQ',), name='Вероника', res=(f'$4{N}000+', 'за работу с контентом'), img='stories/veronika',
+  h='Вероника. С мебельного производства в продюсеры', nums=[(f'$4{N}000+', 'за работу с контентом'), ('2', 'YouTube-проекта')],
   p=['По 10 часов на производстве, семью почти не видела, к заработку онлайн относилась со скепсисом',
      'Выложила сторис с консультациями по YouTube, первых клиентов привели знакомые. Потом взяла два проекта на продюсирование и ушла с мебельного производства. Теперь есть время на ребёнка'],
   q='Иногда сама не верю, как сильно можно изменить жизнь за пару месяцев', ev=[]),
  dict(slug='gaiduk', videos=('M_Z4hX0Bou0', 'VaYP0QkWvNE', 'Ekp92J4oXdk'),
-  video_labels=('$12.000 без своего канала', 'Смотреть выпуск', 'Ещё один выпуск'), name='Иван', doubt='«Не могу быть на двух съёмках сразу»', res=(f'$10{N}000+', 'за полгода'), img='stories/gaiduk',
+  video_labels=('$12.000 без своего канала', 'Смотреть выпуск', 'Ещё один выпуск'), name='Иван', res=(f'$10{N}000+', 'за полгода'), img='stories/gaiduk',
   h='Иван. На две съёмки сразу не успеть', nums=[(f'$10{N}000+', 'за первые полгода'), (f'до{N}9', 'каналов параллельно')],
   p=['Был оператором в Минске: снимал для других и зависел от того, где находится. Первому клиенту написал как монтажёр, договорились на три месяца',
      'Потом вошёл в команду продюсеров и вёл до девяти каналов. Сейчас сооснователь агентства вместе с Валентином'],
   q='Нельзя сравнивать себя с чужим тысячным днём. Только со вчерашним собой', ev=[]),
- dict(slug='nariman', name='Нариман', doubt='«Ниша слишком странная»', res=(f'$5{N}000', 'в месяц'), img='stories/nariman',
+ dict(slug='nariman', name='Нариман', res=(f'$5{N}000', 'в месяц'), img='stories/nariman',
   h='Нариман. Деньги нашлись там, куда никто не смотрел', nums=[(f'$5{N}000', 'в месяц'), ('$15 → $75', 'себестоимость и цена ролика')],
   p=['Выбрал нишу, которую все обходят: ИИ-мультфильмы и колыбельные для детей. Запустил рекламу на свою услугу и работает в паре с дизайнером'],
   q='Даже в странных нишах есть деньги',
   ev=[('cases/proof-nariman.webp', 347, 610, 'Продажи Наримана за два месяца')]),
- dict(slug='nastya', name='Настя', doubt='«Вдруг не разберусь»', res=('$500', 'ещё на обучении'), img='stories/nastya',
-  h='Настя. Первые заказы ещё во время обучения', nums=[('$500', 'на обучении'), ('0', 'опыта на старте')],
+ dict(slug='nastya', name='Настя', res=('$500', 'заработала во время обучения'), img='stories/nastya',
+  h='Настя. Первые заказы ещё во время обучения', nums=[('$500', 'заработала во время обучения'), ('0', 'опыта на старте')],
   p=['Работала баристой: ни монтажа, ни клиентов, ни понимания, как всё устроено. Одной из первых начала применять советы на практике',
      'Запустила рекламу своих услуг, и заявок стало так много, что рекламу пришлось выключить'],
   q=None, ev=[('cases/nastya-grad.webp', 627, 354, 'Настя с сертификатом выпускника ViMotion')]),
- dict(slug='artem', name='Артём', doubt=None, res=('8', 'YouTube-каналов на монетизации'), img='cases/artem',
+ dict(slug='artem', name='Артём', res=('8', 'YouTube-каналов на монетизации'), img='cases/artem',
   h='Артём. Применил навык по-своему', nums=[('8', 'YouTube-каналов на монетизации')],
   p=['Работал в найме в Челябинске и мечтал о работе онлайн. После обучения написал свой софт, который собирает видео в несколько кликов, и запустил сеть YouTube-каналов без лица. Сейчас сам ведёт учеников ViMotion'],
   q=None, ev=[]),
- dict(slug='angelina-ostap', name='Ангелина и Остап', doubt=None, res=(f'$1{N}200', 'за 10 дней'), img=('cases/angelina', 'cases/ostap-portrait'),
+ dict(slug='angelina-ostap', name='Ангелина и Остап', res=(f'$1{N}200', 'за 10 дней'), img=('cases/angelina', 'cases/ostap-portrait'),
   h='Ангелина и Остап. 10 дней с нуля', nums=[(f'$1{N}200', 'за 10 дней'), ('~50', 'сообщений бизнесам каждый')],
   p=['Ноль опыта, ноль связей, ноль кейсов. Первые дни монтировали до ночи, потом писали бизнесам и получали отказы. Первые €50 заработали на трёх рилс',
      'Всё изменилось, когда перестали продавать один монтаж и начали предлагать контент целиком с оплатой вперёд'],
@@ -78,7 +79,7 @@ def first(c):
 
 
 def srcset(base, sizes):
-    return (f'src="img/{base}-600.webp?v={V}" srcset="img/{base}-400.webp?v={V} 400w, img/{base}-600.webp?v={V} 600w, img/{base}-900.webp?v={V} 900w" '
+    return (f'src="img/{base}-600.webp?v={ASSET_V}" srcset="img/{base}-400.webp?v={ASSET_V} 400w, img/{base}-600.webp?v={ASSET_V} 600w, img/{base}-900.webp?v={ASSET_V} 900w" '
             f'sizes="{sizes}"')
 
 
@@ -105,16 +106,16 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)r.classList.add('anim
 <link rel="icon" href="data:,">
 <link rel="preload" href="fonts/fira-xc-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles/fonts.css?v={V}">
-<link rel="stylesheet" href="styles/tokens.css?v={V}">
-<link rel="stylesheet" href="styles/blocks/00-header.css?v={V}">
+<link rel="stylesheet" href="styles/fonts.css?v={ASSET_V}">
+<link rel="stylesheet" href="styles/tokens.css?v={ASSET_V}">
+<link rel="stylesheet" href="styles/blocks/00-header.css?v={ASSET_V}">
 <link rel="stylesheet" href="styles/blocks/19-final.css?v={V}">
 <link rel="stylesheet" href="styles/blocks/20-footer.css?v={V}">
 <link rel="stylesheet" href="styles/pages/cases.css?v={V}">
-<script src="scripts/menu.js?v={V}" defer></script>
-<script src="scripts/nowidow.js?v={V}" defer></script>
-<script src="scripts/cases.js?v={V}" defer></script>
-<script src="scripts/final.js?v={V}" defer></script>
+<script src="scripts/menu.js?v={ASSET_V}" defer></script>
+<script src="scripts/nowidow.js?v={ASSET_V}" defer></script>
+<script src="scripts/cases.js?v={ASSET_V}" defer></script>
+<script src="scripts/final.js?v={ASSET_V}" defer></script>
 </head>
 '''
 
@@ -125,24 +126,21 @@ TAIL = src[src.index('<script id="quiz-links">'):]
 def faces():
     out = ['<ul class="cs-faces">']
     for i, c in enumerate(C):
-        out.append(f'  <li style="--i:{i}"><a href="#case-{c["slug"]}"><img src="img/{first(c)}-400.webp?v={V}" srcset="img/{first(c)}-400.webp?v={V} 400w, img/{first(c)}-600.webp?v={V} 600w" sizes="(max-width:720px) 150px, 300px" width="600" height="800" alt=""{' fetchpriority="high"' if i < 4 else ''} decoding="async"><span>{c["name"]}</span></a></li>')
+        out.append(f'  <li style="--i:{i}"><a href="#case-{c["slug"]}"><img src="img/{first(c)}-400.webp?v={ASSET_V}" srcset="img/{first(c)}-400.webp?v={ASSET_V} 400w, img/{first(c)}-600.webp?v={ASSET_V} 600w" sizes="(max-width:720px) 150px, 300px" width="600" height="800" alt=""{' fetchpriority="high"' if i < 4 else ''} decoding="async"><span>{c["name"]}</span></a></li>')
     out.append('</ul>')
     return '\n'.join(out)
 
-
-def doubt(c, cls='cx-doubt'):
-    return f'<p class="{cls}"><span class="st-line">{c["doubt"]}</span></p>' if c['doubt'] else ''
 
 
 # ---------- хаб ----------
 # Основные подписи. Отдельная выжимка не меняет исторические цифры подробных страниц.
 HALL_RESULTS = {
-    'alena': ('$3.000', 'в месяц с ребёнком на руках'),
-    'ivan': ('$2.000', 'в месяц, с подработок'),
-    'veronika': ('$4.000+', 'с мебельного производства'),
+    'alena': ('$3.000', 'ежемесячный доход от заказов'),
+    'ivan': ('$2.000', 'в месяц на проектах клиентов'),
+    'veronika': ('$4.000+', 'за работу с контентом'),
     'artem': ('8', 'YouTube-каналов на монетизации с нуля'),
-    'gaiduk': ('$12.000+', 'от оператора'),
-    'nastya': ('$500', 'ещё на обучении, работала бариста'),
+    'gaiduk': ('$12.000+', 'на контенте после работы оператором'),
+    'nastya': ('$500', 'заработала во время обучения'),
     'angelina-ostap': ('$1.200', 'за 10 дней'),
 }
 cards = []
@@ -162,12 +160,11 @@ for i, c in enumerate(C):
     <div class="cc-tx">
       <h2 class="cc-nm">{c['name']}</h2>
       <span class="cc-res"><b>{amount}</b><span class="cc-l">{label}</span></span>
-      <p class="cc-summary">{c['p'][-1]}</p>
-      {('<span class="cc-dq"><span class="st-line">' + c['doubt'] + '</span></span>') if c['doubt'] else ''}{video_links}
+      <p class="cc-summary">{c['p'][-1]}</p>{video_links}
     </div>
   </article></li>''')
 
-hub = head('Зал славы ViMotion', HALL_COPY) + f'''<body class="pg-cases pg-hub">
+hub = head('Зал славы', HALL_COPY) + f'''<body class="pg-cases pg-hub">
 
 {hdr}
 
@@ -176,9 +173,8 @@ hub = head('Зал славы ViMotion', HALL_COPY) + f'''<body class="pg-cases 
 <!-- Зал славы -->
 <section class="cs-top" aria-labelledby="cs-h">
   <h1 class="cs-h" id="cs-h">Зал <span class="hl">славы</span></h1>
-  <p class="cs-sub">{HALL_COPY}</p>
-  <a class="btn cs-telegram" href="{HALL_TELEGRAM}"><span class="bt">Зал славы в Telegram</span>{UP}</a>
 {faces()}
+  <p class="cs-sub">{HALL_COPY}</p>
 </section>
 
 <!-- Кейсы. Все истории карточками -->
@@ -186,6 +182,7 @@ hub = head('Зал славы ViMotion', HALL_COPY) + f'''<body class="pg-cases 
 <ul class="cc-grid">
 {chr(10).join(cards)}
 </ul>
+<div class="cs-telegram"><a class="btn" href="{HALL_TELEGRAM}" aria-label="Зал славы в Telegram"><span class="bt">Зал славы</span>{UP}</a></div>
 </section>
 
 {fin}
@@ -225,7 +222,6 @@ for i, c in enumerate(C):
   <div class="cx-hero-in">
     <div class="cx-hero-tx">
       <h1 class="cx-name" id="cx-name">{c['name']}</h1>
-      {doubt(c)}
       <p class="cx-res"><b data-count>{c['res'][0]}</b>{lab}</p>
     </div>
     <div class="cx-hero-ph{' cx-ph2' if isinstance(c['img'], tuple) else ''}">{photo(c, '(max-width:720px) 80vw, 460px', lazy=False)}</div>
@@ -248,7 +244,6 @@ for i, c in enumerate(C):
     <span class="cx-next-ph{' cx-ph2' if isinstance(nxt['img'], tuple) else ''}">{photo(nxt, '(max-width:720px) 40vw, 280px', alt=False)}</span>
     <span class="cx-next-tx">
       <span class="cx-next-nm">{nxt['name']}</span>
-      {('<span class="cx-next-dq">' + nxt['doubt'] + '</span>') if nxt['doubt'] else ''}
       <span class="cx-next-acts"><a class="btn btn-o" href="cases.html"><span class="bt">Все кейсы</span>{UP}</a><a class="btn btn-k cx-next-go" href="case-{nxt['slug']}.html"><span class="bt">Следующий кейс</span>{UP}</a></span>
     </span>
   </div>

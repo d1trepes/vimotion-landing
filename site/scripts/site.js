@@ -611,7 +611,7 @@ try{
     if(major){var t=pt(v,R-42);g+='<text x="'+t[0]+'" y="'+t[1]+'" text-anchor="middle" dominant-baseline="central" font-family="Inter Tight,Arial" font-weight="700" font-size="15" fill="#111">'+v+'</text>'}
   }
   g+='<g id="needle"><path d="M'+(CX-5)+' '+CY+' L'+CX+' '+(CY-2.2)+' L'+(CX+R-14)+' '+CY+' L'+CX+' '+(CY+2.2)+'Z" fill="#9A0002"/></g>';
-  g+='<text id="gnum" x="'+CX+'" y="'+(CY+78)+'" text-anchor="middle" font-family="Inter Tight,Arial" font-weight="900" font-size="68" letter-spacing="-2.5" fill="#111">000</text>';
+  g+='<text id="gnum" x="'+CX+'" y="'+(CY+78)+'" text-anchor="middle" font-family="Inter Tight,Arial" font-weight="800" font-size="61" letter-spacing="-2" fill="#111">000</text>';
   g+='<text x="'+CX+'" y="'+(CY+104)+'" text-anchor="middle" font-family="Inter Tight,Arial" font-weight="700" font-size="12" letter-spacing="2.6" fill="#9A0002">KM/H</text>';
   g+='<circle cx="'+CX+'" cy="'+CY+'" r="13" fill="none" stroke="#111" stroke-width="1.5"/><circle cx="'+CX+'" cy="'+CY+'" r="8.5" fill="#111"/>';
   svg.innerHTML=g;
@@ -1073,7 +1073,7 @@ try{
     hb=header?header.offsetHeight:0;
     var small=narrow.matches;
     sec.classList.toggle('pin',!small);
-    pin=!small&&board.offsetWidth>=470&&board.offsetHeight+caption.offsetHeight+10<=stage.offsetHeight;
+    pin=!small&&plate.offsetWidth>=470&&board.offsetHeight+caption.offsetHeight+10<=stage.offsetHeight;
     sec.classList.toggle('pin',pin);
     compact=small&&stage.offsetHeight<=(window.vmVH||innerHeight)-hb-10;
     sec.classList.toggle('pin-compact',compact);
@@ -1564,21 +1564,29 @@ try{
 }catch(e){window.console&&console.error("scripts/results.js",e)}
 /* scripts/mentor.js */
 try{
-/* Маркер команды едет от старта, когда шкала появляется в окне. */
+/* Положение команды и пройденный отрезок следуют за прокруткой. */
 (function(){
   'use strict';
-  var sec=document.querySelector('.mn');if(!sec||!('IntersectionObserver' in window))return;
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var track=sec.querySelector('.mn-track');if(!track)return;
-  if(track.getBoundingClientRect().bottom<0)return;
-  sec.classList.add('is-wait');
-  var io=new IntersectionObserver(function(es){
-    if(!es[0].isIntersecting)return;
-    io.disconnect();
-    sec.classList.add('is-go');
-    requestAnimationFrame(function(){requestAnimationFrame(function(){sec.classList.remove('is-wait')})});
-  },{rootMargin:'0px 0px -22% 0px'});
-  io.observe(track);
+  var track=document.querySelector('.mn-track');
+  if(!track||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var line=track.querySelector('.mn-line'),frame=0,visible=false;
+  function update(){
+    frame=0;
+    var height=window.vmVH||innerHeight;
+    var box=track.getBoundingClientRect();
+    var middle=box.top+line.offsetTop;
+    var progress=(height*.94-middle)/(height*.56);
+    track.style.setProperty('--progress',Math.max(0,Math.min(1,progress)));
+  }
+  function schedule(){if(visible&&!frame)frame=requestAnimationFrame(update)}
+  var observer=new IntersectionObserver(function(entries){
+    visible=entries[0].isIntersecting;
+    if(visible)update();
+    else track.style.setProperty('--progress',entries[0].boundingClientRect.bottom<0?1:0);
+  });
+  update();observer.observe(track);
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('vmviewport',schedule);
 })();
 
 }catch(e){window.console&&console.error("scripts/mentor.js",e)}
@@ -1615,10 +1623,10 @@ try{
       set(cur===i?-1:i);
     });
     if(fine){
-      li.addEventListener('mouseenter',function(){clearTimeout(t);t=setTimeout(function(){set(i)},170)});
+      li.addEventListener('mouseenter',function(){clearTimeout(t);t=setTimeout(function(){set(i)},65)});
     }
   });
-  if(fine)list.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){set(-1)},120)});
+  if(fine)list.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){set(-1)},85)});
 
   function fromHash(){
     var id=location.hash.slice(1),i=items.findIndex(function(li){return li.id===id});

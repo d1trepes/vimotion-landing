@@ -29,10 +29,10 @@
       set(cur===i?-1:i);
     });
     if(fine){
-      li.addEventListener('mouseenter',function(){clearTimeout(t);t=setTimeout(function(){set(i)},170)});
+      li.addEventListener('mouseenter',function(){clearTimeout(t);t=setTimeout(function(){set(i)},65)});
     }
   });
-  if(fine)list.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){set(-1)},120)});
+  if(fine)list.addEventListener('mouseleave',function(){clearTimeout(t);t=setTimeout(function(){set(-1)},85)});
 
   function fromHash(){
     var id=location.hash.slice(1),i=items.findIndex(function(li){return li.id===id});

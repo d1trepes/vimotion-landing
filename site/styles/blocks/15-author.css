@@ -83,3 +83,5 @@
 @media (prefers-reduced-motion:reduce){
   .au-tilt,.au-card,.au-cap{transition:none!important}
   }
+
+.au-sub .nw{white-space:nowrap}

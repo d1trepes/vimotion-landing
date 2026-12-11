@@ -1,16 +1,24 @@
-/* Маркер команды едет от старта, когда шкала появляется в окне. */
+/* Положение команды и пройденный отрезок следуют за прокруткой. */
 (function(){
   'use strict';
-  var sec=document.querySelector('.mn');if(!sec||!('IntersectionObserver' in window))return;
-  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var track=sec.querySelector('.mn-track');if(!track)return;
-  if(track.getBoundingClientRect().bottom<0)return;
-  sec.classList.add('is-wait');
-  var io=new IntersectionObserver(function(es){
-    if(!es[0].isIntersecting)return;
-    io.disconnect();
-    sec.classList.add('is-go');
-    requestAnimationFrame(function(){requestAnimationFrame(function(){sec.classList.remove('is-wait')})});
-  },{rootMargin:'0px 0px -22% 0px'});
-  io.observe(track);
+  var track=document.querySelector('.mn-track');
+  if(!track||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var line=track.querySelector('.mn-line'),frame=0,visible=false;
+  function update(){
+    frame=0;
+    var height=window.vmVH||innerHeight;
+    var box=track.getBoundingClientRect();
+    var middle=box.top+line.offsetTop;
+    var progress=(height*.94-middle)/(height*.56);
+    track.style.setProperty('--progress',Math.max(0,Math.min(1,progress)));
+  }
+  function schedule(){if(visible&&!frame)frame=requestAnimationFrame(update)}
+  var observer=new IntersectionObserver(function(entries){
+    visible=entries[0].isIntersecting;
+    if(visible)update();
+    else track.style.setProperty('--progress',entries[0].boundingClientRect.bottom<0?1:0);
+  });
+  update();observer.observe(track);
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('vmviewport',schedule);
 })();

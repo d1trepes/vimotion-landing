@@ -91,7 +91,7 @@
     hb=header?header.offsetHeight:0;
     var small=narrow.matches;
     sec.classList.toggle('pin',!small);
-    pin=!small&&board.offsetWidth>=470&&board.offsetHeight+caption.offsetHeight+10<=stage.offsetHeight;
+    pin=!small&&plate.offsetWidth>=470&&board.offsetHeight+caption.offsetHeight+10<=stage.offsetHeight;
     sec.classList.toggle('pin',pin);
     compact=small&&stage.offsetHeight<=(window.vmVH||innerHeight)-hb-10;
     sec.classList.toggle('pin-compact',compact);
