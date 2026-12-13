@@ -10,7 +10,7 @@
   var list=sec.querySelector('.st-list');
   var items=[].slice.call(sec.querySelectorAll('.st-it'));if(!items.length)return;
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cur=-1,hovered=false,lastX,lastY;
+  var cur=-1,hovered=false,lastX,lastY,lastTouch;
   items.forEach(function(li){li.classList.remove('is-on')});
 
   function set(i,byHover){
@@ -22,16 +22,28 @@
 
   items.forEach(function(li,i){
     var b=li.querySelector('.st-b');
+    var pressedWith;
+    b.addEventListener('pointerdown',function(event){pressedWith=event.pointerType});
     b.addEventListener('click',function(event){
-      if(cur===i&&hovered&&event.detail>0&&(!event.pointerType||event.pointerType==='mouse')&&!event.sourceCapabilities?.firesTouchEvents)return;
+      // WebKit может пометить click после касания как мышь. Берём тип из pointerdown.
+      var type=pressedWith||event.pointerType;
+      pressedWith=undefined;
+      if(cur===i&&hovered&&event.detail>0&&(!type||type==='mouse'))return;
       set(cur===i?-1:i);
     });
   });
 
+  sec.addEventListener('pointerup',function(event){
+    if(event.pointerType==='touch')lastTouch={x:event.clientX,y:event.clientY};
+  });
+
   /* Сами полосы сдвигаются при раскрытии. Переключаем их только при движении мыши,
-     иначе соседняя полоса под неподвижным курсором может перехватить наведение. */
+     иначе соседняя полоса под неподвижным курсором может перехватить наведение.
+     После касания WebKit может прислать mouse pointermove в ту же точку при скролле. */
   sec.addEventListener('pointermove',function(event){
     if(event.pointerType!=='mouse'||(event.clientX===lastX&&event.clientY===lastY))return;
+    if(lastTouch&&event.clientX===lastTouch.x&&event.clientY===lastTouch.y)return;
+    lastTouch=undefined;
     lastX=event.clientX;lastY=event.clientY;
     if(list.contains(event.target)){
       var index=items.indexOf(event.target.closest('.st-it'));
