@@ -165,7 +165,7 @@ for i, c in enumerate(C):
     </div>
   </article></li>''')
 
-hub = head('Зал славы', HALL_COPY, cases_css_version='20261211visuals') + f'''<body class="pg-cases pg-hub">
+hub = head('Зал славы', HALL_COPY, cases_css_version='20261213winners') + f'''<body class="pg-cases pg-hub">
 
 {hdr}
 
@@ -176,12 +176,12 @@ hub = head('Зал славы', HALL_COPY, cases_css_version='20261211visuals') 
   <div class="cs-hero">
     <h1 class="cs-h" id="cs-h">Зал <span class="hl">славы</span></h1>
     <div class="cs-winners" aria-hidden="true">
-      <img class="cs-winner cs-winner-left" src="img/sections/winner-left-300.webp"
+      <span class="cs-winner-slot"><img class="cs-winner cs-winner-left" src="img/sections/winner-left-300.webp"
         srcset="img/sections/winner-left-300.webp 300w, img/sections/winner-left-490.webp 490w"
-        sizes="(max-width:550px) 100px, (max-width:720px) 120px, 210px" width="490" height="723" alt="" decoding="async" fetchpriority="low">
-      <img class="cs-winner cs-winner-right" src="img/sections/winner-right-300.webp"
+        sizes="(max-width:550px) 100px, (max-width:720px) 140px, 175px" width="490" height="723" alt="" decoding="async" fetchpriority="low"></span>
+      <span class="cs-winner-slot"><img class="cs-winner cs-winner-right" src="img/sections/winner-right-300.webp"
         srcset="img/sections/winner-right-300.webp 300w, img/sections/winner-right-490.webp 490w"
-        sizes="(max-width:550px) 110px, (max-width:720px) 130px, 230px" width="490" height="648" alt="" decoding="async" fetchpriority="low">
+        sizes="(max-width:550px) 110px, (max-width:720px) 150px, 180px" width="490" height="648" alt="" decoding="async" fetchpriority="low"></span>
     </div>
   </div>
 {faces()}
