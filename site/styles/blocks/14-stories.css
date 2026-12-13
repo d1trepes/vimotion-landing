@@ -108,7 +108,7 @@
   .st-r{text-align:left}
 }
 
-@media (min-width:901px) and (hover:hover) and (pointer:fine){
+@media (min-width:901px){
   .st-it{transition-duration:.48s}
   .st-sk img,.st-it.is-on .st-sk img{transition-duration:.45s}
   .st-it.is-on .st-pl{transition:opacity .23s,transform .29s var(--ease),visibility 0s}

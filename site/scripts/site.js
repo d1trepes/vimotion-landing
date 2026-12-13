@@ -1608,28 +1608,41 @@ try{
   var list=sec.querySelector('.st-list');
   var items=[].slice.call(sec.querySelectorAll('.st-it'));if(!items.length)return;
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fine=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var cur=-1;
+  var cur=-1,hovered=false,lastX,lastY;
   items.forEach(function(li){li.classList.remove('is-on')});
 
-  function set(i){
+  function set(i,byHover){
     if(i===cur)return;
     if(cur>-1){items[cur].classList.remove('is-on');items[cur].querySelector('.st-b').setAttribute('aria-expanded','false')}
-    cur=i;
+    cur=i;hovered=Boolean(byHover);
     if(cur>-1){items[cur].classList.add('is-on');items[cur].querySelector('.st-b').setAttribute('aria-expanded','true')}
   }
 
   items.forEach(function(li,i){
     var b=li.querySelector('.st-b');
-    b.addEventListener('click',function(){
-      if(fine&&cur===i&&li.matches(':hover'))return;   /* мышью: наведение уже раскрыло, клик ничего не делает */
+    b.addEventListener('click',function(event){
+      if(cur===i&&hovered&&event.detail>0&&(!event.pointerType||event.pointerType==='mouse')&&!event.sourceCapabilities?.firesTouchEvents)return;
       set(cur===i?-1:i);
     });
-    if(fine){
-      li.addEventListener('mouseenter',function(){set(i)});
+  });
+
+  /* Сами полосы сдвигаются при раскрытии. Переключаем их только при движении мыши,
+     иначе соседняя полоса под неподвижным курсором может перехватить наведение. */
+  sec.addEventListener('pointermove',function(event){
+    if(event.pointerType!=='mouse'||(event.clientX===lastX&&event.clientY===lastY))return;
+    lastX=event.clientX;lastY=event.clientY;
+    if(list.contains(event.target)){
+      var index=items.indexOf(event.target.closest('.st-it'));
+      if(index>-1)set(index,true);
+    }else if(hovered){
+      set(-1);
     }
   });
-  if(fine)list.addEventListener('mouseleave',function(){set(-1)});
+  sec.addEventListener('pointerleave',function(event){
+    if(event.pointerType!=='mouse')return;
+    lastX=lastY=undefined;
+    if(hovered)set(-1);
+  });
 
   function fromHash(){
     var id=location.hash.slice(1),i=items.findIndex(function(li){return li.id===id});
