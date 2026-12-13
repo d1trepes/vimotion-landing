@@ -1631,9 +1631,9 @@ try{
     });
   });
 
-  sec.addEventListener('pointerup',function(event){
+  document.addEventListener('pointerup',function(event){
     if(event.pointerType==='touch')lastTouch={x:event.clientX,y:event.clientY};
-  });
+  },{passive:true,capture:true});
 
   /* Сами полосы сдвигаются при раскрытии. Переключаем их только при движении мыши,
      иначе соседняя полоса под неподвижным курсором может перехватить наведение.
