@@ -20,12 +20,12 @@
   src="https://www.facebook.com/tr?id=1435661615372398&ev=PageView&noscript=1"
   /></noscript>
   <!-- End Meta Pixel Code -->
-  <title>Заявка на обучение в ViMotion</title>
+  <title>Заполнить анкету на разбор программы ViMotion</title>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <!-- Дизайн в стиле лендинга (20.11.2026): стили и шрифты лежат рядом с анкетой, логика ниже не менялась -->
   <link rel="preload" href="assets/fonts/fira-xc-900.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/inter-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="quiz.css?v=20261121b" />
+  <link rel="stylesheet" href="quiz.css?v=20261217" />
 </head>
 <body>
   <div class="shell">
@@ -41,7 +41,7 @@
     <main class="panel">
       <section class="view" id="contactView">
         <p class="eyebrow reveal">Контакты</p>
-        <h1 class="reveal" id="applicationTitle">Заявка на обучение</h1>
+        <h1 class="reveal" id="applicationTitle">Заполнить анкету на разбор программы ViMotion</h1>
 
         <form class="form" id="contactForm" novalidate>
           <div class="field">
@@ -174,9 +174,6 @@
     const TOTAL_STEPS = QUESTIONS.length + 1;
     const CONTACT_STEP = 0;
     const purpose = new URLSearchParams(location.search).get("purpose") === "review" ? "review" : "training";
-    const applicationTitle = purpose === "review" ? "Заявка на разбор" : "Заявка на обучение";
-    document.getElementById("applicationTitle").textContent = applicationTitle;
-    document.title = `${applicationTitle} в ViMotion`;
 
     function applicationSource() {
       const entry = typeof window.vmEntryUrl === "function" ? window.vmEntryUrl() : location.href;
